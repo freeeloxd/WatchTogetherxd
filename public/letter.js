@@ -36,15 +36,62 @@
    rain.id='heartRain'
    rain.setAttribute('aria-hidden','true')
    const count=Math.max(80,Math.min(190,Math.round(innerWidth/8)))
+   const drops=[]
    for(let i=0;i<count;i++){
      const heart=svg('svg')
      heart.setAttribute('viewBox','-7 -7 14 14')
      heart.append(petal(colors))
-     heart.style.cssText='--x:'+((i+Math.random())/count*100)+'%;--size:'+random(12,32)+'px;--wind:'+random(-65,65)+'px;--speed:'+random(900,1580)+'ms;--wait:'+random(0,830)+'ms'
+     const size=random(12,32)
+     heart.style.setProperty('--size',size+'px')
+     drops.push({
+       heart,size,x:(i+Math.random())/count*innerWidth,y:-size,
+       vx:random(-55,55),vy:innerHeight*random(.08,.2),
+       angle:random(-.6,.6),spin:random(-2,2),phase:random(0,Math.PI*2),
+       drag:random(3.2,3.8)-size*.03,delay:random(0,.82),bounce:random(.21,.36)
+     })
      rain.append(heart)
    }
    document.body.append(rain)
-   setTimeout(()=>{rain.remove();rain=null},2500)
+   const start=performance.now()
+   let previous=start
+   function frame(now){
+     const time=(now-start)/1000
+     const dt=Math.max(0,Math.min(.05,(now-previous)/1000))
+     previous=now
+     const height=innerHeight
+     const gravity=height*1.76
+     let alive=false
+     for(const drop of drops){
+       if(drop.done)continue
+       alive=true
+       if(time<drop.delay)continue
+       // Wind varies across the screen. Drag limits the falling speed.
+       const wind=95*Math.sin(3*time+drop.y/240)+42*Math.cos(5*time+drop.x/180)
+       const flutter=Math.sin(drop.phase+time*(4+drop.drag))
+       drop.vx+=(wind+95*flutter-drop.vx)*3.2*dt
+       drop.vy+=(gravity-drop.drag*drop.vy)*dt
+       drop.x+=drop.vx*dt
+       drop.y+=drop.vy*dt
+       drop.spin+=(12*flutter+.05*drop.vx-14*drop.angle-3*drop.spin)*dt
+       drop.angle+=drop.spin*dt
+       const floor=height-drop.size
+       if(drop.y>=floor){
+         drop.y=floor
+         if(drop.hit===undefined){
+           drop.hit=time
+           drop.vy*=-drop.bounce
+           drop.spin+=drop.vx*.028
+         }else drop.vy=0
+       }
+       const opacity=drop.hit===undefined?1:Math.max(0,1-(time-drop.hit)/.43)
+       drop.heart.style.opacity=opacity
+       drop.heart.style.transform='translate3d('+drop.x+'px,'+drop.y+'px,0) rotate('+drop.angle+'rad)'
+       drop.done=opacity===0
+     }
+     if(alive&&!motion.matches&&time<5)requestAnimationFrame(frame)
+     else{rain.remove();rain=null}
+   }
+   requestAnimationFrame(frame)
  }
  function show(on){
    if(on===button.matches('[aria-pressed=true]'))return

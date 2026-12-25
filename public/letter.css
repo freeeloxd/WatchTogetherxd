@@ -12,14 +12,7 @@
 #dedication::before{content:"";position:absolute;bottom:80%;left:50%;transform:translateX(-50%);width:min(360px,99vw);aspect-ratio:360/290;pointer-events:none;background:radial-gradient(ellipse at 50% 47%,#240d27ed 5%,#230c26bc 44%,transparent 72%);opacity:0;transition:opacity .45s}
 #dedication:has([aria-pressed=true])::before{opacity:1}
 #heartRain{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:2147483647}
-#heartRain svg{position:absolute;top:-40px;left:var(--x);width:var(--size);animation:rainFall var(--speed) linear var(--wait) both}
-@keyframes rainFall{
- 0%{transform:translate3d(0,0,0) rotate(-25deg);opacity:0}
- 10%{opacity:.98}
- 48%{transform:translate3d(var(--wind),54vh,0) rotate(35deg)}
- 84%{opacity:.9}
- 100%{transform:translate3d(0,calc(100vh + 70px),0) rotate(-20deg);opacity:0}
-}
+#heartRain svg{position:absolute;top:0;left:0;width:var(--size);height:var(--size);opacity:0}
 @media(prefers-reduced-motion:no-preference){
  #mariaHeart{filter:drop-shadow(0 1px 3px #371129) drop-shadow(0 0 7px #ff518387)}
  #forMaria[aria-pressed=true]+svg g{animation:heartBeat 1.65s 1.15s ease-in-out infinite}
