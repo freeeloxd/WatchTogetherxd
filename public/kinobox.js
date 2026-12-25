@@ -1,9 +1,9 @@
 function setupKinobox(post,film,getState){
  let choices=[],key,frame,timer
- let sample=null,advert=false
+ let sample=null,advert=false,started=0,adAt=0
  function read(){
    if(advert)return {mode:'Реклама'}
-   if(!sample)return {mode:'Нет данных'}
+   if(!sample)return started?{pos:(Date.now()-started)/1000,mode:'≈ С запуска'}:{mode:'Ждём позицию'}
    const age=Math.floor((Date.now()-sample.at)/1000)
    if(age>120)return {mode:'Нет данных'}
    return {pos:sample.pos,mode:age<3?'По плееру':age+' с назад'}
@@ -13,9 +13,16 @@ function setupKinobox(post,film,getState){
    let data=e.data
    if(typeof data==='string'){try{data=JSON.parse(data)}catch{return}}
    if(!data||typeof data!=='object')return
-   if(data.event==='adStart'){advert=true;sample=null;return}
-   if(data.event==='adStop'){advert=false;return}
-   if(data.event==='ended'||data.event==='playerReady'){sample=null;return}
+   if(data.event==='startWatching'&&!started)started=Date.now()
+   if(data.event==='adStart'){
+     if(!advert)adAt=Date.now()
+     advert=true;sample=null;return
+   }
+   if(data.event==='adStop'){
+     if(advert&&started)started+=Date.now()-Math.max(adAt,started)
+     advert=false;return
+   }
+   if(data.event==='ended'||data.event==='playerReady'){sample=null;started=0;return}
    if(advert)return
    let pos
    if(data.event==='viewProgress')pos=data.time
@@ -50,9 +57,9 @@ function setupKinobox(post,film,getState){
  kbPlayer.onchange=()=>voicesFor(kbPlayer.value)
  kbOpen.onclick=()=>post({kinobox:kbVoice.value})
  function open(s){
-   if(key===s.kinobox&&frame){return true}
-   clearInterval(timer);sample=null;advert=false;key=s.kinobox
-   $('#sync').textContent=key?'Общий отсчёт':'↻ Синхронизировать'
+   if(key===s.kinobox&&frame?.isConnected){return true}
+   clearInterval(timer);sample=null;advert=false;started=0;key=s.kinobox
+   $('#sync').textContent=key?'Ручной отсчёт':'↻ Синхронизировать'
    kbScreen.replaceChildren();frame=null
    if(!key)return false
    const item=choices.find(x=>x.key===key)
@@ -63,7 +70,7 @@ function setupKinobox(post,film,getState){
    frame.allow='autoplay; fullscreen; picture-in-picture'
    frame.title=item.type;frame.src=item.iframeUrl
    kbScreen.append(frame)
-   drift.textContent='Ручной запуск · поставьте оба видео на паузу перед отсчётом'
+   drift.textContent='Для общего просмотра выберите «Поделиться вкладкой» или «Синхронный плеер».'
    return true
  }
  async function load(){
