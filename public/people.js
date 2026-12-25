@@ -27,6 +27,18 @@ profileForm.onsubmit=e=>{
  refreshProfile();profileBox.close();window.dispatchEvent(new Event('viewerchange'))
 }
 function setupAudience(user,post,read){
+ const display=pos=>Number.isFinite(pos)?new Date((pos%86400)*1000).toISOString().slice(pos>=3600?11:14,19):'—:—'
+ function local(){
+   const card=people.querySelector('[data-self]')
+   if(!card)return
+   const info=read()
+   card.querySelector('strong').textContent=display(info.pos)
+   card.querySelector('small').textContent=info.mode||'Ожидает'
+ }
+ window.addEventListener('playerposition',e=>{
+   local()
+   if(e.detail)report()
+ })
  function report(){
    const info=read()
    post({viewer:{...me,...info,mode:info.mode||'Ожидает'}})
@@ -38,10 +50,11 @@ function setupAudience(user,post,read){
    list.sort((a,b)=>Number(b.user===user)-Number(a.user===user))
    for(const person of list){
      const card=document.createElement('div'),photo=document.createElement('span'),label=document.createElement('div'),name=document.createElement('b'),mode=document.createElement('small'),clock=document.createElement('strong')
+     if(person.user===user)card.dataset.self='true'
      avatar(photo,person.a)
      name.textContent=person.n+(person.user===user?' · вы':'')
      mode.textContent=person.stale?'Нет связи':person.mode
-     clock.textContent=person.pos===null||person.stale?'—:—':new Date((person.pos%86400)*1000).toISOString().slice(person.pos>=3600?11:14,19)
+     clock.textContent=display(person.stale?null:person.pos)
      label.append(name,mode);card.append(photo,label,clock);fragment.append(card)
    }
    if(list.length===1){
@@ -49,7 +62,7 @@ function setupAudience(user,post,read){
      empty.className='waiting';empty.textContent='♡   Ждём второго зрителя'
      fragment.append(empty)
    }
-   people.replaceChildren(fragment)
+   people.replaceChildren(fragment);local()
  }
  return {draw,reset:report}
 }

@@ -1,111 +1,37 @@
 function setupKinobox(post,film,getState){
- let choices=[],key,frame,timer
- let sample=null,advert=false,started=0,adAt=0
+ let choices=[],key,frame,sample=null,advert=false
  function read(){
    if(advert)return {mode:'Реклама'}
-   if(!sample)return started?{pos:(Date.now()-started)/1000,mode:'≈ С запуска'}:{mode:'Ждём позицию'}
+   if(!sample)return {mode:'Нет времени от плеера'}
    const age=Math.floor((Date.now()-sample.at)/1000)
-   if(sample.paused)return {pos:sample.pos,mode:'Пауза'}
-   if(age>120)return {mode:'Нет данных'}
-   return {pos:sample.pos,mode:age<3?'По плееру':age+' с назад'}
+   return {pos:sample.pos,mode:sample.paused?'Пауза':age<4?'Смотрит':'Последняя отметка'}
  }
- addEventListener('message',e=>{
+ function seconds(value){
+   if(typeof value==='string'){
+     if(!/^(?:\d+:){0,2}\d+(?:\.\d+)?$/.test(value.trim()))return
+     value=value.split(':').reduce((n,x)=>n*60+Number(x),0)
+   }
+   if(Number.isFinite(value)&&value>=0&&value<86400)return value
+ }
+ window.addEventListener('message',e=>{
    if(!frame||e.source!==frame.contentWindow||e.origin!==new URL(frame.src).origin)return
    let data=e.data
    if(typeof data==='string'){try{data=JSON.parse(data)}catch{return}}
    if(!data||typeof data!=='object')return
-   if(data.event==='startWatching'&&!started)started=Date.now()
-   if(data.event==='adStart'){
-     if(!advert)adAt=Date.now()
-     advert=true;sample=null;return
-   }
-   if(data.event==='adStop'){
-     if(advert&&started)started+=Date.now()-Math.max(adAt,started)
-     advert=false;return
-   }
-   if(data.event==='ended'||data.event==='playerReady'){sample=null;started=0;return}
+   const event=String(data.event??data.type??data.key??'').toLowerCase().replace(/^player:/,'')
+   if(event==='adstart'){advert=true;return}
+   if(event==='adstop'||event==='adend'){advert=false;return}
+   if(!['play','playing','pause','paused','time','timeupdate','currenttime','seek','seeked','seeking','viewprogress','kodik_player_time_update','ended'].includes(event))return
    if(advert)return
-   if(key?.startsWith('ALLOHA:')&&['timeupdate','pause','play','seek','seeked','seeking'].includes(data.event)){
-     const pos=Number(data.time)
-     if(data.time==null||!Number.isFinite(pos)||pos<0||pos>=86400)return
-     if(!pos&&!sample)return
-     updateAlloha(data,pos)
-     return
-   }
-   let pos
-   if(data.event==='viewProgress')pos=data.time
-   if(data.key==='kodik_player_time_update')pos=data.value
-   if(data.event==='timeupdate')pos=data.currentTime??data.data?.currentTime
-   if(typeof pos==='string'&&/^\d+(\.\d+)?$/.test(pos))pos=Number(pos)
-   if(Number.isFinite(pos)&&pos>=0&&pos<86400)sample={pos,at:Date.now()}
+   const pos=[data.time,data.currentTime,data.data?.time,data.data?.currentTime,data.position,data.value,data.data].map(seconds).find(x=>x!==undefined)
+   const paused=['pause','paused','ended'].includes(event)?true:['play','playing'].includes(event)?false:
+     (typeof data.paused==='boolean'?data.paused:sample?.paused)
+   if(pos===undefined&&!sample)return
+   const next={pos:pos??sample.pos,at:Date.now(),paused:!!paused}
+   const instant=!sample||sample.paused!==next.paused||Math.abs(sample.pos-next.pos)>1
+   sample=next
+   window.dispatchEvent(new CustomEvent('playerposition',{detail:instant}))
  })
- let expectedSeek=null,lastControl=0,localUntil=0,ready=false
- const alloha=()=>key?.startsWith('ALLOHA:')
- function command(api,args={}){
-   if(frame?.isConnected)frame.contentWindow.postMessage(JSON.stringify({api,...args}),new URL(frame.src).origin)
- }
- function updateAlloha(data,pos){
-   const now=Date.now(),s=getState()
-   if(!s||s.kinobox!==key)return
-   if(!ready&&pos<=0)return
-   const first=!ready
-   ready=true
-   const paused=data.event==='pause'||(data.event!=='play'&&sample?.paused===true)
-   sample={pos,at:now,paused}
-   if(first){
-     if(!s.at)sendPosition(pos,!paused)
-     else align(s.t,true)
-     return
-   }
-   if(data.event==='seek'){
-     if(expectedSeek&&now-expectedSeek.at<5000&&Math.abs(expectedSeek.pos-pos)<1.5){expectedSeek=null;return}
-     sendPosition(pos,!paused)
-   }else if(data.event==='pause'||data.event==='play'){
-     if(s.play===!paused||now-lastControl<1200)return
-     sendPosition(pos,!paused)
-   }
- }
- function sendPosition(t,play){
-   localUntil=Date.now()+650
-   post({t,play})
- }
- function align(t,force=false){
-   if(!alloha()||!sample||!ready||advert||!frame?.isConnected)return
-   const s=getState(),now=Date.now()
-   if(!s.at||(!force&&now<localUntil))return
-   if(!sample.paused&&now-sample.at>2500){drift.textContent='Ожидаем позицию ALLOHA';return}
-   const gap=Math.abs(sample.pos-t)
-   if(gap>(force ? .25 : .95)&&(!expectedSeek||now-expectedSeek.at>3500||force)){
-     expectedSeek={pos:t,at:now}
-     command('seek',{value:t})
-   }
-   if(sample.paused===s.play&&(force||now-lastControl>3500)){
-     lastControl=now
-     command(s.play?'play':'pause')
-   }
-   drift.textContent=sample.paused===s.play?'Ждём плеер…':gap>.95?'Сверяем позицию…':'● ALLOHA · '+(s.play?'Просмотр':'Пауза')
- }
-
- function sync(){
-   if(alloha()){
-     if(!ready){drift.textContent='Нажмите ▶ в ALLOHA и дождитесь начала фильма';return}
-     post({sync:true});return
-   }
-   const value=prompt('Поставьте видео на паузу. Введите общую отметку (минуты:секунды). После отсчёта нажмите ▶ одновременно.', '00:00')
-   if(value===null)return
-   if(!/^\d{1,3}:[0-5]\d$/.test(value)){drift.textContent='Укажите время в формате 00:00';return}
-   post({cue:value})
- }
- function countdown(value,ms){
-   const end=Date.now()+ms
-   clearInterval(timer)
-   function show(){
-     const left=Math.ceil((end-Date.now())/1000)
-     drift.textContent=left>0?'Пауза · выставьте '+value+' · старт через '+left+' с':'Нажмите ▶ на '+value
-     if(left<=0)clearInterval(timer)
-   }
-   timer=setInterval(show,100);show()
- }
  const allowed=/^(theatre\.stravers\.live|api\.datavex\.ws|[a-z0-9-]+\.obrut\.show|kodik(?:player)?\.(?:com|info))$/
  function voicesFor(type){
    const list=choices.filter(x=>x.type===type)
@@ -115,10 +41,8 @@ function setupKinobox(post,film,getState){
  kbPlayer.onchange=()=>voicesFor(kbPlayer.value)
  kbOpen.onclick=()=>post({kinobox:kbVoice.value})
  function open(s){
-   if(key===s.kinobox&&frame?.isConnected){align(s.t,true);return true}
-   ready=false;expectedSeek=null;lastControl=localUntil=0
-   clearInterval(timer);sample=null;advert=false;started=0;key=s.kinobox
-   $('#sync').textContent=key&&!alloha()?'Ручной отсчёт':'↻ Синхронизировать'
+   if(key===s.kinobox&&frame?.isConnected)return true
+   sample=null;advert=false;key=s.kinobox
    kbScreen.replaceChildren();frame=null
    if(!key)return false
    const item=choices.find(x=>x.key===key)
@@ -129,7 +53,6 @@ function setupKinobox(post,film,getState){
    frame.allow='autoplay; fullscreen; picture-in-picture'
    frame.title=item.type;frame.src=item.iframeUrl
    kbScreen.append(frame)
-   drift.textContent=alloha()?'Нажмите ▶ у обоих и дождитесь начала фильма':'Для общего просмотра выберите «Поделиться вкладкой» или «Синхронный плеер».'
    return true
  }
  async function load(){
@@ -152,5 +75,5 @@ function setupKinobox(post,film,getState){
    }catch{kbInfo.textContent='Не удалось подключиться к Kinobox'}
  }
  if(/^\d{7,10}$/.test(film))load()
- return {open,read,active:()=>!!key,align,sync,countdown}
+ return {open,read,active:()=>!!key}
 }
