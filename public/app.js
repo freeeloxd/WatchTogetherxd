@@ -8,6 +8,7 @@ function createRoom(m){location.href='/?room='+uid()+'&film='+(m?.id||'')+'&titl
 create.onclick=()=>createRoom()
 const params=new URLSearchParams(location.search),room=params.get('room')
 let only=false,category=-1,selected,slide=0,request=0
+const shelfState=setupShelf(uid,()=>{if(only)render();if(selected)updateSave()})
 function navigate(fav){if(room){location.href=fav?'/#saved':'/';return}
  only=fav;category=-1;query.value='';render()}
 home.onclick=()=>navigate(false)
@@ -18,17 +19,19 @@ function toggle(m){
  else favorites.push(m)
  localStorage.favorites=JSON.stringify(favorites);render();updateSave()
 }
-function updateSave(){save.textContent=liked(selected)?'Убрать из избранного':'В избранное'}
+function updateSave(){if(!selected)return;pairSave.textContent=shelfState.has(selected)?'Убрать из общих':'В общие закладки';save.textContent=liked(selected)?'Убрать из избранного':'В избранное'}
 let available=[]
 fetch('/library').then(r=>r.json()).then(data=>{available=data;if(!room)render()}).catch(()=>{})
 function details(m){
+ shelfState.activate()
  const ready=available.some(x=>x.id===m.id)
  availability.textContent=ready?'Видео готово. Выберите озвучку в комнате.':'В комнате можно выбрать плеер Kinobox.'
  start.textContent=ready?'Смотреть вместе':'Выбрать плеер'
  selected=m;cover.src=m.p;titleText.textContent=m.n
  meta.textContent=[m.r&&'★ '+m.r,m.y,types[m.c]].filter(Boolean).join(' · ')
- updateSave();$('dialog').showModal()
+ glow(m,$('dialog'));updateSave();$('dialog').showModal()
 }
+pairSave.onclick=()=>shelfState.toggle(selected)
 save.onclick=()=>toggle(selected)
 closeDialog.onclick=()=>$('dialog').close()
 start.onclick=()=>createRoom(selected)
@@ -38,6 +41,7 @@ const features=[
  [3,'Аниме','1 ч 46 мин','Школьница из горной деревни и парень из Токио обнаруживают, что во сне они меняются телами.']]
 function banner(){
  const [idx,genre,time,desc]=features[slide],m=titles[idx]
+ if(!only)glow(m,document.documentElement)
  hero.style.setProperty('--pic','url(/'+(slide?m.id:'hero')+'.jpg)')
  hero.style.setProperty('--flip',slide?1:-1)
  hero.innerHTML='<div class="eyebrow">ВЫБОР ВЕЧЕРА</div><h1>'+m.n+'</h1><div class="info"><b>★ '+m.r+'</b> · '+m.y+' · '+genre+' · '+time+'</div><p>'+desc+'</p><div class="actions"><button class="mint">'+icon('play')+'Смотреть вместе</button><button class="square" aria-label="Избранное">'+icon(liked(m)?'yes':'save')+'</button></div><div class="dots">'+features.map((_,i)=>'<button aria-label="Слайд '+(i+1)+'" class="'+(i===slide?'active':'')+'"></button>').join('')+'</div><div class="arrows"><button aria-label="Назад">'+icon('left')+'</button><button aria-label="Далее">'+icon('right')+'</button></div>'
@@ -61,6 +65,7 @@ async function render(){
  const seq=++request,q=query.value.trim().toLowerCase()
  home.classList.toggle('active',!only);saved.classList.toggle('active',only)
  hero.style.display=only||q?'none':'flex';banner()
+ shelf.hidden=!only
  heading.textContent=only?'Избранное':q?'Результаты поиска':'Популярное'
  filters.replaceChildren()
  ;['Все',...types].forEach((t,i)=>{
@@ -69,7 +74,7 @@ async function render(){
  })
  const fits=m=>category<0||m.c===category
  const norm=s=>s.toLowerCase().replaceAll('ё','е')
- const list=(only?favorites:q?titles:titles.slice(1)).filter(m=>fits(m)&&norm(m.n).includes(norm(q)))
+ const list=(only?(shelfState.shared()?shelfState.movies():favorites):q?titles:titles.slice(1)).filter(m=>fits(m)&&norm(m.n).includes(norm(q)))
  cards(list)
  if(q.length>=2&&!only){
  note('Ищем в Cinemeta…')
@@ -85,12 +90,14 @@ async function render(){
  cards(list)
  }catch{if(seq===request){cards(list);note('Внешний поиск недоступен. Показаны совпадения из подборки.')}return}
  }
- if(!list.length)note(only&&!q?'Добавьте фильм в избранное из его карточки.':'Ничего не найдено. Попробуйте оригинальное название или другой фильтр.')
+ if(!list.length)note(only&&!q&&shelfState.shared()?'В карточке фильма нажмите «В общие закладки».':only&&!q?'Добавьте фильм в избранное из его карточки.':'Ничего не найдено. Попробуйте оригинальное название или другой фильтр.')
 }
 query.oninput=render
 if(!room)navigate(location.hash==='#saved')
 else setup()
 function setup(){
+ const film=params.get('film')
+ if(/^\d{5,12}$/.test(film))glow(titles.find(m=>m.id===film)||{p:'https://images.metahub.space/poster/small/tt'+film+'/img'},document.documentElement)
  catalog.hidden=true;watch.hidden=false;searchBox.style.display='none'
  roomTitle.textContent=params.get('title')||'Комната для двоих'
  const v=$('video'),status=$('#status'),user=uid(),path='/room?id='+encodeURIComponent(room)+'&film='+encodeURIComponent(params.get('film')||''),events=new EventSource(path+'&viewer='+user)
@@ -231,11 +238,12 @@ function setup(){
      requestAnimationFrame(()=>messages.scrollTop=messages.scrollHeight)
    }
  })
- chat.onsubmit=e=>{e.preventDefault();if(message.value.trim())post({msg:message.value});message.value=''}
+ const conversation=setupConversation(user,post)
  events.onerror=()=>{people.replaceChildren();online.textContent='Переподключение…';drift.textContent='Нет связи'}
  events.onmessage=e=>{
  const d=JSON.parse(e.data)
- if(d.session)session=d.session
+ if(d.session){session=d.session;queueMicrotask(audience.reset)}
+ conversation.receive(d)
  if(d.people)audience.draw(d.people)
  if(d.tracks){
  tracks=d.tracks
@@ -262,7 +270,7 @@ function setup(){
    const author=document.createElement('b')
    bubble.className=mine?'mine':'theirs'
    author.textContent=mine?'Вы':item.n||'Собеседник'
-   bubble.append(author,item.msg)
+   conversation.decorate(bubble,item,author)
    messages.append(bubble)
    messages.scrollTop=messages.scrollHeight
  }

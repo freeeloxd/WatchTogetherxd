@@ -1,0 +1,42 @@
+#shelf [hidden],#emojiMenu[hidden],#replyLine[hidden]{display:none}
+#shelf:not([hidden]){display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 24px}
+#shelf button,#pairSave{border-radius:14px;background:#ffffff10;padding:11px 16px;font-size:14px}
+#shelf [aria-pressed=true]{color:#17131f;background:var(--mint)}
+#shelf #shareList{color:var(--mint);margin-left:auto}
+#listInfo{width:100%;opacity:.75}
+#pairSave{margin-top:10px;color:var(--mint);min-height:44px}
+#watch #people .gap{display:block;font:600 12px/1.3 system-ui;margin-top:3px;color:#99e5cb}
+#watch #people .behind{color:#ffcb98}
+#watch #people .ahead{color:#9ed8ff}
+#chat{position:relative;gap:6px}
+#chat input{min-width:0;padding:12px 9px}
+#chat button{padding:0;width:36px;flex:none;height:40px}
+#chat #smiley{font:26px/1 system-ui;width:30px;color:var(--mint)}
+#emojiMenu{position:absolute;bottom:calc(100% + 6px);left:0;display:grid;grid-template-columns:repeat(6,1fr);background:#24232d;border:1px solid #ffffff24;border-radius:16px;padding:7px;box-shadow:0 10px 24px #0006;z-index:5;width:min(260px,100%)}
+#emojiMenu button{width:100%;font-size:20px;border-radius:8px}
+#emojiMenu button:hover{background:#ffffff17}
+#messages p button{float:right;font-size:18px;margin:-4px -6px 0 6px;padding:2px 6px;color:inherit;opacity:.8}
+#messages p button:hover{opacity:1;background:#ffffff20;border-radius:6px}
+#messages q,#replyLine{background:#0002;border-left:2px solid currentColor;border-radius:4px;padding:5px 8px;font-size:13px;margin:5px 0}
+#messages q{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#replyLine{display:flex;align-items:center;justify-content:space-between;color:var(--mint)}
+#replyLine span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#replyLine button{font-size:20px}
+#typingHint{min-height:20px;font-size:12px;color:var(--mint);overflow-wrap:anywhere}
+html:root body{background-image:radial-gradient(ellipse at 68% 0,rgb(var(--poster,130 93 198) / .20),transparent 65vw);background-attachment:fixed}
+html[data-theme=graphite] body{background-image:radial-gradient(ellipse at 68% 0,rgb(var(--poster,110 115 120) / .11),transparent 65vw)}
+html body dialog:has(#cover){background-image:radial-gradient(ellipse at 10% 5%,rgb(var(--poster,130 93 198) / .28),transparent 75%)}
+@media(prefers-reduced-motion:no-preference){
+ dialog[open]{animation:openCard .24s ease-out}
+ dialog[open]::backdrop{animation:fadeIn .22s ease-out}
+ .card img{transition:transform .23s ease}
+ .card:is(:hover,:focus-visible) img{transform:translateY(-3px)}
+}
+@keyframes openCard{from{opacity:0;transform:translateY(12px) scale(.96)}}
+@keyframes fadeIn{from{opacity:0}}
+@media(max-width:480px){
+ header #create.mint{width:100%;max-width:152px;min-width:0;padding:0 4px;gap:4px;font-size:12px}
+ header #create i{display:none}
+ #shelf #shareList{margin-left:0}
+ #watch #people .gap{font-size:11px}
+}

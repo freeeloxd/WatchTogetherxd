@@ -55,7 +55,18 @@ function setupAudience(user,post,read){
      name.textContent=person.n+(person.user===user?' · вы':'')
      mode.textContent=person.stale?'Нет связи':person.mode
      clock.textContent=display(person.stale?null:person.pos)
-     label.append(name,mode);card.append(photo,label,clock);fragment.append(card)
+     label.append(name,mode)
+     const peer=list.length===2?list.find(x=>x!==person):list[0]
+     const valid=x=>x&&!x.stale&&Number.isFinite(x.pos)&&!['Последняя отметка','Реклама'].includes(x.mode)
+     if(peer!==person&&valid(peer)&&valid(person)){
+       const delta=Math.floor(person.pos)-Math.floor(peer.pos)
+       const gap=document.createElement('em')
+       gap.className='gap '+(delta>0?'ahead':delta<0?'behind':'equal')
+       gap.textContent=delta?(delta>0?'Впереди на ':'Отстаёт на ')+Math.abs(delta)+' с':'Вместе'
+       gap.title='По сравнению с '+peer.n
+       label.append(gap)
+     }
+     card.append(photo,label,clock);fragment.append(card)
    }
    if(list.length===1){
      const empty=document.createElement('div')

@@ -2,11 +2,13 @@ import {randomUUID} from 'node:crypto'
 import {library,stream} from './library.mjs'
 import http from 'node:http'
 import {readFile} from 'node:fs/promises'
+import {bookmarks} from './bookmarks.mjs'
 const rooms=new Map()
 http.createServer(async(req,res)=>{
  const {pathname:path,searchParams:q}=new URL(req.url,'http://localhost')
  const end=(code,msg='')=>{res.writeHead(code);res.end(msg)}
  try{
+ if(path==='/bookmarks')return await bookmarks(req,res,end)
  if(path.startsWith('/media/'))return await stream(req,res,path)
  if(path==='/library')return end(200,JSON.stringify(await library()))
  if(path==='/rutube'){
@@ -63,16 +65,22 @@ http.createServer(async(req,res)=>{
  if(req.method!=='POST'||req.headers['content-type']!=='application/json'||!room.clients.size)return end(400)
  let body=''
  for await(const chunk of req){body+=chunk;if(body.length>32000)return end(413)}
- const {user,msg,url,name,voice,kinobox,viewer,session}=JSON.parse(body)
+ const {user,msg,typing,replyId,url,name,voice,kinobox,viewer,session}=JSON.parse(body)
  if(typeof user!=='string')return end(400)
- const client=[...room.clients].find(c=>c.viewerId===user&&(!session||session===c.session))
+ const client=[...room.clients].find(c=>c.viewerId===user&&session===c.session)
+ if(!client)return end(403)
+ if(typeof typing==='boolean'){
+ send({typing,user,n:client.viewer?.n});return end(204)
+ }
  if(viewer&&client){
  client.updated=Date.now()
  client.viewer={user,n:String(viewer.n).slice(0,22),a:Number(viewer.a),pos:Number.isFinite(viewer.pos)?viewer.pos:null,mode:String(viewer.mode).slice(0,24)}
  audience();return end(204)
  }
  if(typeof msg==='string'){
- const item={n:client?.viewer?.n,user:user.slice(0,40),msg:msg.slice(0,500)}
+ const original=room.chat.find(x=>x.id===replyId)
+ const item={id:randomUUID(),n:client.viewer?.n,user,msg:msg.slice(0,500)}
+ if(original)item.reply={n:original.n,user:original.user,msg:original.msg.slice(0,120)}
  room.chat.push(item);room.chat=room.chat.slice(-60);send({chat:[item]})
  }else{
  if(typeof kinobox==='string'&&/^[A-Z0-9_-]{1,24}:\d{1,3}$/.test(kinobox)){
@@ -85,6 +93,7 @@ http.createServer(async(req,res)=>{
  if(url&&!/^https?:\/\//i.test(url))return end(400)
  room.s={name:String(name).slice(0,150),url}
  }else return end(400)
+ for(const c of room.clients)if(c.viewer)c.viewer.pos=null
  send({s:room.s,user})
  }
  end(204)
