@@ -216,10 +216,11 @@ function setup(){
  #toggleChat{position:relative}
  #unreadCount{position:absolute;top:-8px;right:-7px;min-width:21px;padding:0 5px;line-height:21px;border-radius:20px;background:#ff92bf;color:#301025;font-size:12px;font-weight:800;box-shadow:0 0 0 2px #15111e;font-variant-numeric:tabular-nums}
  #messages{margin:12px 0;padding-right:3px}
- #messages p{width:fit-content;max-width:87%;margin:8px 0;padding:9px 13px;font-size:15px;line-height:1.4;overflow-wrap:anywhere;white-space:pre-wrap}
+ #messages p{box-sizing:border-box;width:95%;margin:8px 0;padding:9px 13px;font-size:15px;line-height:1.4;overflow-wrap:anywhere;white-space:pre-wrap}
  #messages p.mine{margin-left:auto;background:#503979;color:#fff6ff;border-radius:16px 16px 4px 16px}
  #messages p.theirs{margin-right:auto;background:#193e42;color:#effffd;border-radius:16px 16px 16px 4px}
  #messages p b{display:block;color:#86e6d9;font-size:12px;margin-bottom:3px}
+ #messages p b::after{content:"";display:block;clear:both}
  #messages p.mine b{color:#e7ceff}
  `
  document.head.append(chatStyles)
