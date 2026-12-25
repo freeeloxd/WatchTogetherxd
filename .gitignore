@@ -1,3 +1,5 @@
 media/*
 !.gitkeep
 .env
+
+node_modules/

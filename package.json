@@ -1,6 +1,22 @@
 {
   "name": "watch-together-maria",
   "private": true,
-  "scripts": {"start": "node server.mjs", "build": "node --check server.mjs && node --check library.mjs"},
-  "engines": {"node": ">=22 <25"}
+  "scripts": {
+    "start": "node server.mjs",
+    "build": "node --check server.mjs && node --check library.mjs && tsc && node build-background.mjs"
+  },
+  "engines": {
+    "node": ">=22 <25"
+  },
+  "dependencies": {
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.1.4",
+    "@types/react-dom": "^19.1.5",
+    "esbuild": "^0.27.0",
+    "tailwindcss": "^4.1.6",
+    "typescript": "^5.8.3"
+  }
 }
