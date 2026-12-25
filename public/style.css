@@ -115,3 +115,54 @@ body::after{
 @media(prefers-reduced-motion:reduce){
   body::before,body::after{animation:none}
 }
+
+html[data-snow=off] body::before,html[data-snow=off] body::after{content:none;animation:none}
+#appearance{display:flex;flex:none;padding:3px;border-radius:15px;background:#ffffff0b;border:1px solid #ffffff14}
+#appearance button{width:36px;height:36px;border-radius:11px;padding:0;color:#a6a4b2}
+#appearance button:hover{background:#ffffff12}
+#appearance #snow[aria-pressed=true]{background:#ffffff17;color:var(--mint)}
+#appearance [data-theme]::before{
+  content:"";width:18px;height:18px;border-radius:50%;
+  background:#b597ff;box-shadow:inset 0 0 0 1px #ffffff42
+}
+#appearance [data-theme=graphite]::before{background:#535963}
+#appearance [aria-pressed=true]::before{outline:2px solid white;outline-offset:2px}
+@media(min-width:1161px){#appearance{margin-left:auto}header{gap:1.45vw}#searchBox{flex:1;min-width:150px}}
+@media(max-width:1160px){
+  header{display:grid;grid-template-columns:1fr auto auto auto;grid-template-areas:"logo create prefs profile" "nav search search search"}
+  .logo{grid-area:logo}nav{grid-area:nav}#create{grid-area:create}
+  #appearance{grid-area:prefs}#profileBtn{grid-area:profile;justify-self:end}
+  #searchBox{grid-area:search;width:100%;min-width:0}
+}
+@media(max-width:760px){
+  header{grid-template-columns:minmax(0,1fr) 34px 64px 34px;grid-template-areas:"logo logo logo profile" "nav create create create" "search search prefs prefs";gap:10px}
+  #create{justify-self:end}
+  body:has(#watch:not([hidden])) header{grid-template-areas:"logo logo logo profile" "nav create create create" ". . prefs prefs"}
+  #searchBox input{padding:0}
+  #appearance{justify-self:end;padding:2px}
+  #appearance button{width:34px;height:34px}
+  #searchBox{height:40px;padding-inline:9px;gap:4px}
+  nav{gap:10px}
+}
+@media(max-width:380px){
+  .logo{font-size:16px}
+  #create{padding:0 6px;gap:3px;font-size:11px}
+  nav button{font-size:11px}
+  #searchBox i{display:none}
+}
+
+html[data-theme=graphite] body{
+  --mint:#e1e6eb;
+  background:radial-gradient(ellipse at 75% 0,#292c31,transparent 58vw),#101113
+}
+html[data-theme=graphite] :is(.mint,#sync,#centerPlay){background:linear-gradient(115deg,#f2f4f6,#bdc4cd);color:#17191c}
+html[data-theme=graphite] :is(label,form input,select,#filters button,#clips button,#toggleChat,#messages p){background:#292c30;color:#eee}
+html[data-theme=graphite] :is(#filters .active,#invite){background:#444950;color:white}
+html[data-theme=graphite] :is(aside,dialog,#ruPanel,#other){background:#1c1e21}
+html[data-theme=graphite] #people>div:not(.waiting){background:linear-gradient(110deg,#303338,#202225)}
+html[data-theme=graphite] :is(.eyebrow,#people strong,#people small,#people .waiting,#watch #syncRow,#status,footer,#messages:empty:after){color:#cbd0d6}
+html[data-theme=graphite] #toggleChat:hover,html[data-theme=graphite] #watch.wide #toggleChat{border-color:#ffffff70}
+html[data-theme=graphite] #hero:after{background:linear-gradient(90deg,#121315,#141518dc 25%,transparent 80%),linear-gradient(0deg,#101113aa,transparent 50%)}
+@media(max-width:650px){
+  html[data-theme=graphite] #hero:after{background:linear-gradient(0deg,#111214 7%,#141518bd 54%,transparent)}
+}
