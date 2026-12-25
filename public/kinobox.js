@@ -1,0 +1,90 @@
+function setupKinobox(post,film,getState){
+ let choices=[],key,frame,timer
+ let sample=null,advert=false
+ function read(){
+   if(advert)return {mode:'Реклама'}
+   if(!sample)return {mode:'Нет данных'}
+   const age=Math.floor((Date.now()-sample.at)/1000)
+   if(age>120)return {mode:'Нет данных'}
+   return {pos:sample.pos,mode:age<3?'По плееру':age+' с назад'}
+ }
+ addEventListener('message',e=>{
+   if(!frame||e.source!==frame.contentWindow||e.origin!==new URL(frame.src).origin)return
+   let data=e.data
+   if(typeof data==='string'){try{data=JSON.parse(data)}catch{return}}
+   if(!data||typeof data!=='object')return
+   if(data.event==='adStart'){advert=true;sample=null;return}
+   if(data.event==='adStop'){advert=false;return}
+   if(data.event==='ended'||data.event==='playerReady'){sample=null;return}
+   if(advert)return
+   let pos
+   if(data.event==='viewProgress')pos=data.time
+   if(data.key==='kodik_player_time_update')pos=data.value
+   if(data.event==='timeupdate')pos=data.currentTime??data.data?.currentTime
+   if(typeof pos==='string'&&/^\d+(\.\d+)?$/.test(pos))pos=Number(pos)
+   if(Number.isFinite(pos)&&pos>=0&&pos<86400)sample={pos,at:Date.now()}
+ })
+ function align(){}
+ function sync(){
+   const value=prompt('Поставьте видео на паузу. Введите общую отметку (минуты:секунды). После отсчёта нажмите ▶ одновременно.', '00:00')
+   if(value===null)return
+   if(!/^\d{1,3}:[0-5]\d$/.test(value)){drift.textContent='Укажите время в формате 00:00';return}
+   post({cue:value})
+ }
+ function countdown(value,ms){
+   const end=Date.now()+ms
+   clearInterval(timer)
+   function show(){
+     const left=Math.ceil((end-Date.now())/1000)
+     drift.textContent=left>0?'Пауза · выставьте '+value+' · старт через '+left+' с':'Нажмите ▶ на '+value
+     if(left<=0)clearInterval(timer)
+   }
+   timer=setInterval(show,100);show()
+ }
+ const allowed=/^(theatre\.stravers\.live|api\.datavex\.ws|[a-z0-9-]+\.obrut\.show|kodik(?:player)?\.(?:com|info))$/
+ function voicesFor(type){
+   const list=choices.filter(x=>x.type===type)
+   kbVoice.replaceChildren(...list.map((x,i)=>new Option(x.translation&&x.translation!=='Не указано'?x.translation:'В плеере'+(list.length>1?' · '+(i+1):''),x.key)))
+   kbVoice.disabled=list.length<2
+ }
+ kbPlayer.onchange=()=>voicesFor(kbPlayer.value)
+ kbOpen.onclick=()=>post({kinobox:kbVoice.value})
+ function open(s){
+   if(key===s.kinobox&&frame){return true}
+   clearInterval(timer);sample=null;advert=false;key=s.kinobox
+   $('#sync').textContent=key?'Общий отсчёт':'↻ Синхронизировать'
+   kbScreen.replaceChildren();frame=null
+   if(!key)return false
+   const item=choices.find(x=>x.key===key)
+   if(!item){drift.textContent='Источник Kinobox недоступен';return true}
+   kbPlayer.value=item.type;voicesFor(item.type);kbVoice.value=key
+   frame=document.createElement('iframe')
+   frame.sandbox='allow-scripts allow-same-origin allow-presentation'
+   frame.allow='autoplay; fullscreen; picture-in-picture'
+   frame.title=item.type;frame.src=item.iframeUrl
+   kbScreen.append(frame)
+   drift.textContent='Ручной запуск · поставьте оба видео на паузу перед отсчётом'
+   return true
+ }
+ async function load(){
+   kb.hidden=false;kbInfo.textContent='Ищем плееры…';kbMenu.hidden=true
+   try{
+     const res=await fetch('https://gimobrimo.lat/kinobox/index.php?imdb=tt'+film,{credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(12000)})
+     const {data}=await res.json()
+     const counts={}
+     for(const item of data){
+       if(!item.iframeUrl||!/^https:\/\//.test(item.iframeUrl)||!allowed.test(new URL(item.iframeUrl).hostname))continue
+       const type=item.type.toUpperCase()
+       counts[type]=(counts[type]||0)+1
+       choices.push({...item,type,key:type+':'+counts[type]})
+     }
+     if(!choices.length){kbInfo.textContent='Нет доступных плееров Kinobox';return}
+     kbPlayer.replaceChildren(...Object.keys(counts).map(x=>new Option(x,x)))
+     voicesFor(kbPlayer.value);kbMenu.hidden=false
+     kbInfo.textContent='Если озвучка не указана, выберите её в самом плеере на каждом устройстве.'
+     if(getState()?.kinobox)open(getState())
+   }catch{kbInfo.textContent='Не удалось подключиться к Kinobox'}
+ }
+ if(/^\d{7,10}$/.test(film))load()
+ return {open,read,active:()=>!!key,align,sync,countdown}
+}

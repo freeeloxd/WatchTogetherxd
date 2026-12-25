@@ -1,0 +1,6 @@
+{
+  "name": "watch-together-maria",
+  "private": true,
+  "scripts": {"start": "node server.mjs", "build": "node --check server.mjs && node --check library.mjs"},
+  "engines": {"node": ">=22 <25"}
+}
