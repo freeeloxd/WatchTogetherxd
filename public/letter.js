@@ -29,12 +29,33 @@
      group.append(el)
    }
  }
+ const footer=button.closest('footer')
+ const pieces=[
+   'M0-4C-2-7-6-6-6-2.6L-2 0L-1-2Z',
+   'M0-4C2-7 6-6 6-2.6L2 0L-1-2Z',
+   'M-6-2.6C-6 0-2 3 0 5L1 1L-1-2L-2 0Z',
+   'M6-2.6C6 0 2 3 0 5L1 1L-1-2L2 0Z'
+ ]
+ function shatter(drop,time){
+   drop.hit=time
+   const color=drop.heart.firstElementChild.getAttribute('fill')
+   drop.heart.style.overflow='visible'
+   drop.shards=pieces.map((path,i)=>{
+     const el=svg('path')
+     el.setAttribute('d',path)
+     el.setAttribute('fill',color)
+     const side=i%2?1:-1
+     return {el,vx:side*random(40,135)+drop.vx*.3,vy:random(90,145)+(i<2?60:0),spin:side*random(4,13)}
+   })
+   drop.heart.replaceChildren(...drop.shards.map(s=>s.el))
+ }
  let rain
  function shower(){
    if(motion.matches||rain)return
    rain=document.createElement('div')
    rain.id='heartRain'
    rain.setAttribute('aria-hidden','true')
+   rain.style.bottom='auto'
    const count=Math.max(80,Math.min(190,Math.round(innerWidth/8)))
    const drops=[]
    for(let i=0;i<count;i++){
@@ -47,7 +68,7 @@
        heart,size,x:(i+Math.random())/count*innerWidth,y:-size,
        vx:random(-55,55),vy:innerHeight*random(.08,.2),
        angle:random(-.6,.6),spin:random(-2,2),phase:random(0,Math.PI*2),
-       drag:random(3.2,3.8)-size*.03,delay:random(0,.82),bounce:random(.21,.36)
+       drag:random(3.2,3.8)-size*.03,delay:random(0,.82)
      })
      rain.append(heart)
    }
@@ -59,34 +80,47 @@
      const dt=Math.max(0,Math.min(.05,(now-previous)/1000))
      previous=now
      const height=innerHeight
+     const edge=footer.getBoundingClientRect().top
+     rain.style.height=Math.max(0,Math.min(edge,height))+'px'
      const gravity=height*1.76
      let alive=false
      for(const drop of drops){
        if(drop.done)continue
        alive=true
        if(time<drop.delay)continue
-       // Wind varies across the screen. Drag limits the falling speed.
-       const wind=95*Math.sin(3*time+drop.y/240)+42*Math.cos(5*time+drop.x/180)
-       const flutter=Math.sin(drop.phase+time*(4+drop.drag))
-       drop.vx+=(wind+95*flutter-drop.vx)*3.2*dt
-       drop.vy+=(gravity-drop.drag*drop.vy)*dt
-       drop.x+=drop.vx*dt
-       drop.y+=drop.vy*dt
-       drop.spin+=(12*flutter+.05*drop.vx-14*drop.angle-3*drop.spin)*dt
-       drop.angle+=drop.spin*dt
-       const floor=height-drop.size
-       if(drop.y>=floor){
-         drop.y=floor
-         if(drop.hit===undefined){
-           drop.hit=time
-           drop.vy*=-drop.bounce
-           drop.spin+=drop.vx*.028
-         }else drop.vy=0
+       if(drop.hit===undefined){
+         // Wind varies across the screen. Drag limits the falling speed.
+         const wind=95*Math.sin(3*time+drop.y/240)+42*Math.cos(5*time+drop.x/180)
+         const flutter=Math.sin(drop.phase+time*(4+drop.drag))
+         drop.vx+=(wind+95*flutter-drop.vx)*3.2*dt
+         drop.vy+=(gravity-drop.drag*drop.vy)*dt
+         drop.x+=drop.vx*dt
+         drop.y+=drop.vy*dt
+         drop.spin+=(12*flutter+.05*drop.vx-14*drop.angle-3*drop.spin)*dt
+         drop.angle+=drop.spin*dt
+         if(drop.y+drop.size*.86>=edge){
+           shatter(drop,time)
+         }else if(drop.y>height){
+           drop.done=true
+           drop.heart.remove()
+           continue
+         }else{
+           drop.heart.style.opacity=1
+           drop.heart.style.transform='translate3d('+drop.x+'px,'+drop.y+'px,0) rotate('+drop.angle+'rad)'
+           continue
+         }
        }
-       const opacity=drop.hit===undefined?1:Math.max(0,1-(time-drop.hit)/.43)
-       drop.heart.style.opacity=opacity
-       drop.heart.style.transform='translate3d('+drop.x+'px,'+drop.y+'px,0) rotate('+drop.angle+'rad)'
-       drop.done=opacity===0
+       // Keep the impact on the footer border even while the page scrolls.
+       const age=time-drop.hit
+       const fade=Math.max(0,1-age/.42)
+       drop.heart.style.transform='translate3d('+drop.x+'px,'+(edge-drop.size*.86)+'px,0)'
+       for(const shard of drop.shards){
+         const x=shard.vx*age
+         const y=390*age*age-shard.vy*age
+         shard.el.style.transform='translate('+x+'px,'+y+'px) rotate('+(drop.angle+shard.spin*age)+'rad) scale('+fade+')'
+       }
+       drop.heart.style.opacity=fade
+       drop.done=fade===0
      }
      if(alive&&!motion.matches&&time<5)requestAnimationFrame(frame)
      else{rain.remove();rain=null}
