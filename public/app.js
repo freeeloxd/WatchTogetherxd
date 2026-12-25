@@ -184,8 +184,18 @@ function setup(){
  badge.id='unreadCount'
  badge.setAttribute('role','status')
  badge.setAttribute('aria-live','polite')
- badge.style.cssText='position:absolute;top:-8px;right:-7px;min-width:21px;padding:0 5px;line-height:21px;border-radius:20px;background:#ff92bf;color:#301025;font-size:12px;font-weight:800;box-shadow:0 0 0 2px #15111e;font-variant-numeric:tabular-nums'
- toggle.style.position='relative'
+ const chatStyles=document.createElement('style')
+ chatStyles.textContent=`
+ #toggleChat{position:relative}
+ #unreadCount{position:absolute;top:-8px;right:-7px;min-width:21px;padding:0 5px;line-height:21px;border-radius:20px;background:#ff92bf;color:#301025;font-size:12px;font-weight:800;box-shadow:0 0 0 2px #15111e;font-variant-numeric:tabular-nums}
+ #messages{margin:12px 0;padding-right:3px}
+ #messages p{width:fit-content;max-width:87%;margin:8px 0;padding:9px 13px;font-size:15px;line-height:1.4;overflow-wrap:anywhere;white-space:pre-wrap}
+ #messages p.mine{margin-left:auto;background:#503979;color:#fff6ff;border-radius:16px 16px 4px 16px}
+ #messages p.theirs{margin-right:auto;background:#193e42;color:#effffd;border-radius:16px 16px 16px 4px}
+ #messages p b{display:block;color:#86e6d9;font-size:12px;margin-bottom:3px}
+ #messages p.mine b{color:#e7ceff}
+ `
+ document.head.append(chatStyles)
  toggle.append(badge)
  let unread=0
  function showUnread(count){
@@ -227,7 +237,14 @@ function setup(){
    showUnread(unread+d.chat.filter(item=>item.user!==user).length)
  }
  for(const item of d.chat||[]){
- const p=document.createElement('p');p.textContent=(item.user===user?'Вы · ':(item.n||'Собеседник')+' · ')+item.msg;messages.append(p);messages.scrollTop=messages.scrollHeight
+   const mine=item.user===user
+   const bubble=document.createElement('p')
+   const author=document.createElement('b')
+   bubble.className=mine?'mine':'theirs'
+   author.textContent=mine?'Вы':item.n||'Собеседник'
+   bubble.append(author,item.msg)
+   messages.append(bubble)
+   messages.scrollTop=messages.scrollHeight
  }
  }
 }
