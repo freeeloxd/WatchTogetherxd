@@ -179,6 +179,28 @@ function setup(){
  const t=v.currentTime,play=!v.paused
  state={...state,t,play};received=Date.now();post({t,play})
  }}
+ const toggle=$('#toggleChat')
+ const badge=document.createElement('span')
+ badge.id='unreadCount'
+ badge.setAttribute('role','status')
+ badge.setAttribute('aria-live','polite')
+ badge.style.cssText='position:absolute;top:-8px;right:-7px;min-width:21px;padding:0 5px;line-height:21px;border-radius:20px;background:#ff92bf;color:#301025;font-size:12px;font-weight:800;box-shadow:0 0 0 2px #15111e;font-variant-numeric:tabular-nums'
+ toggle.style.position='relative'
+ toggle.append(badge)
+ let unread=0
+ function showUnread(count){
+   unread=count
+   badge.hidden=!count
+   badge.textContent=count?String(count):''
+   badge.setAttribute('aria-label','Новых сообщений: '+count)
+ }
+ showUnread(0)
+ toggle.addEventListener('click',()=>{
+   if(toggle.getAttribute('aria-expanded')==='false'){
+     showUnread(0)
+     requestAnimationFrame(()=>messages.scrollTop=messages.scrollHeight)
+   }
+ })
  chat.onsubmit=e=>{e.preventDefault();if(message.value.trim())post({msg:message.value});message.value=''}
  events.onerror=()=>{people.replaceChildren();online.textContent='Переподключение…';drift.textContent='Нет связи'}
  events.onmessage=e=>{
@@ -200,6 +222,9 @@ function setup(){
  if(change||user!==d.user)apply()
  if(change)audience.reset()
 
+ }
+ if(d.chat&&!d.s&&watch.classList.contains('wide')){
+   showUnread(unread+d.chat.filter(item=>item.user!==user).length)
  }
  for(const item of d.chat||[]){
  const p=document.createElement('p');p.textContent=(item.user===user?'Вы · ':(item.n||'Собеседник')+' · ')+item.msg;messages.append(p);messages.scrollTop=messages.scrollHeight
