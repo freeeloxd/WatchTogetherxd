@@ -80,3 +80,38 @@ footer span{margin-right:3px}
   #watch #kbInfo{font-size:12px;line-height:1.35}
   #watch #syncRow{gap:8px;margin-top:8px}
 }
+
+/* Two quiet layers behind the page. Each loop moves one complete tile. */
+body::before,body::after{
+  content:"";
+  position:fixed;
+  inset:-400px -18px 0;
+  pointer-events:none;
+  z-index:-1;
+  background:
+    radial-gradient(circle at 8% 12%,#edf4ff88 .7px,transparent 1.7px),
+    radial-gradient(circle at 34% 81%,#fff7 .8px,transparent 1.6px),
+    radial-gradient(circle at 58% 38%,#e0eaff99 1px,transparent 2.1px),
+    radial-gradient(circle at 77% 6%,#fff6 .6px,transparent 1.5px),
+    radial-gradient(circle at 94% 63%,#fff8 1.1px,transparent 2px),
+    radial-gradient(circle at 19% 51%,#e6dcff77 .8px,transparent 1.8px),
+    radial-gradient(circle at 68% 93%,#fff6 .6px,transparent 1.5px);
+  background-size:347px 400px;
+  opacity:.64;
+  animation:snowfall 24s linear infinite;
+}
+body::after{
+  background-size:263px 307px;
+  opacity:.37;
+  animation:snowfall 33s linear -14s infinite;
+  --fall:307px;
+  --drift:-15px;
+}
+@keyframes snowfall{
+  from{transform:translate(0,0)}
+  50%{transform:translate(var(--drift,13px),calc(var(--fall,400px) / 2))}
+  to{transform:translate(0,var(--fall,400px))}
+}
+@media(prefers-reduced-motion:reduce){
+  body::before,body::after{animation:none}
+}
