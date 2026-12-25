@@ -30,15 +30,33 @@
    }
  }
  const footer=button.closest('footer')
+ const highlights=document.createElement('div')
+ highlights.id='heartImpacts'
+ highlights.setAttribute('aria-hidden','true')
+ footer.append(highlights)
+ function lightBorder(x,color,bounds){
+   if(x<bounds.left||x>bounds.right)return
+   const spot=document.createElement('div')
+   spot.style.left=(x-bounds.left)+'px'
+   spot.style.color=color
+   highlights.append(spot)
+   const flash=spot.animate([
+     {opacity:.85,transform:'translateX(-50%) scaleX(.32)'},
+     {opacity:.56,transform:'translateX(-50%) scaleX(.78)',offset:.22},
+     {opacity:0,transform:'translateX(-50%) scaleX(1.1)'}
+   ],{duration:540,easing:'ease-out',fill:'forwards'})
+   flash.onfinish=flash.oncancel=()=>spot.remove()
+ }
  const pieces=[
    'M0-4C-2-7-6-6-6-2.6L-2 0L-1-2Z',
    'M0-4C2-7 6-6 6-2.6L2 0L-1-2Z',
    'M-6-2.6C-6 0-2 3 0 5L1 1L-1-2L-2 0Z',
    'M6-2.6C6 0 2 3 0 5L1 1L-1-2L2 0Z'
  ]
- function shatter(drop,time){
+ function shatter(drop,time,bounds){
    drop.hit=time
    const color=drop.heart.firstElementChild.getAttribute('fill')
+   lightBorder(drop.x+drop.size/2,color,bounds)
    drop.heart.style.overflow='visible'
    drop.shards=pieces.map((path,i)=>{
      const el=svg('path')
@@ -80,7 +98,8 @@
      const dt=Math.max(0,Math.min(.05,(now-previous)/1000))
      previous=now
      const height=innerHeight
-     const edge=footer.getBoundingClientRect().top
+     const bounds=footer.getBoundingClientRect()
+     const edge=bounds.top
      rain.style.height=Math.max(0,Math.min(edge,height))+'px'
      const gravity=height*1.76
      let alive=false
@@ -99,7 +118,7 @@
          drop.spin+=(12*flutter+.05*drop.vx-14*drop.angle-3*drop.spin)*dt
          drop.angle+=drop.spin*dt
          if(drop.y+drop.size*.86>=edge){
-           shatter(drop,time)
+           shatter(drop,time,bounds)
          }else if(drop.y>height){
            drop.done=true
            drop.heart.remove()
