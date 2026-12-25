@@ -30,67 +30,71 @@
    }
  }
  const footer=button.closest('footer')
- const highlights=document.createElement('div')
- highlights.id='heartImpacts'
- highlights.setAttribute('aria-hidden','true')
- footer.append(highlights)
- function lightBorder(x,color,bounds){
-   if(x<bounds.left||x>bounds.right)return
-   const spot=document.createElement('div')
-   spot.style.left=(x-bounds.left)+'px'
-   spot.style.color=color
-   highlights.append(spot)
-   const flash=spot.animate([
-     {opacity:.85,transform:'translateX(-50%) scaleX(.32)'},
-     {opacity:.56,transform:'translateX(-50%) scaleX(.78)',offset:.22},
-     {opacity:0,transform:'translateX(-50%) scaleX(1.1)'}
-   ],{duration:540,easing:'ease-out',fill:'forwards'})
-   flash.onfinish=flash.oncancel=()=>spot.remove()
- }
  const pieces=[
    'M0-4C-2-7-6-6-6-2.6L-2 0L-1-2Z',
    'M0-4C2-7 6-6 6-2.6L2 0L-1-2Z',
    'M-6-2.6C-6 0-2 3 0 5L1 1L-1-2L-2 0Z',
    'M6-2.6C6 0 2 3 0 5L1 1L-1-2L2 0Z'
  ]
- function shatter(drop,time,bounds){
-   drop.hit=time
-   const color=drop.heart.firstElementChild.getAttribute('fill')
-   lightBorder(drop.x+drop.size/2,color,bounds)
-   drop.heart.style.overflow='visible'
-   drop.shards=pieces.map((path,i)=>{
-     const el=svg('path')
-     el.setAttribute('d',path)
-     el.setAttribute('fill',color)
-     const side=i%2?1:-1
-     return {el,vx:side*random(40,135)+drop.vx*.3,vy:random(90,145)+(i<2?60:0),spin:side*random(4,13)}
+ // One cached sprite sheet for all colours. No new nodes or paths at impact.
+ const cell=56
+ function makeSprites(){
+   const paths=[document.querySelector('#petal').getAttribute('d'),...pieces].map(d=>new Path2D(d))
+   const sheet=document.createElement('canvas')
+   sheet.width=cell*7
+   sheet.height=cell*colors.length
+   const c=sheet.getContext('2d')
+   colors.forEach((color,row)=>{
+     const y=(row+.5)*cell
+     c.fillStyle=color
+     paths.forEach((path,col)=>{
+       c.setTransform(4,0,0,4,(col+.5)*cell,y)
+       c.fill(path)
+     })
+     c.setTransform(cell,0,0,cell/2,cell*6,y)
+     const glow=c.createRadialGradient(0,0,0,0,0,1)
+     glow.addColorStop(0,color+'aa')
+     glow.addColorStop(.4,color+'35')
+     glow.addColorStop(1,color+'00')
+     c.fillStyle=glow
+     c.fillRect(-1,-1,2,2)
+     c.scale(1,.085)
+     c.fillRect(-1,-1,2,2)
    })
-   drop.heart.replaceChildren(...drop.shards.map(s=>s.el))
+   return sheet
  }
+ let sprites
  let rain
  function shower(){
    if(motion.matches||rain)return
-   rain=document.createElement('div')
+   sprites??=makeSprites()
+   rain=document.createElement('canvas')
    rain.id='heartRain'
    rain.setAttribute('aria-hidden','true')
-   rain.style.bottom='auto'
+   const c=rain.getContext('2d')
    const count=Math.max(80,Math.min(190,Math.round(innerWidth/8)))
    const drops=[]
    for(let i=0;i<count;i++){
-     const heart=svg('svg')
-     heart.setAttribute('viewBox','-7 -7 14 14')
-     heart.append(petal(colors))
      const size=random(12,32)
-     heart.style.setProperty('--size',size+'px')
      drops.push({
-       heart,size,x:(i+Math.random())/count*innerWidth,y:-size,
+       row:Math.floor(random(0,colors.length))*cell,
+       shards:pieces.map((_,j)=>({
+         vx:(j%2?1:-1)*random(40,135),vy:random(90,145)+(j<2?60:0),
+         spin:(j%2?1:-1)*random(4,13)
+       })),
+       size,x:(i+Math.random())/count*innerWidth,y:-size,
        vx:random(-55,55),vy:innerHeight*random(.08,.2),
        angle:random(-.6,.6),spin:random(-2,2),phase:random(0,Math.PI*2),
        drag:random(3.2,3.8)-size*.03,delay:random(0,.82)
      })
-     rain.append(heart)
    }
    document.body.append(rain)
+   let ratio
+   function draw(row,col,x,y,size,angle){
+     const u=Math.cos(angle)*ratio,v=Math.sin(angle)*ratio
+     c.setTransform(u,v,-v,u,x*ratio,y*ratio)
+     c.drawImage(sprites,col*cell,row,cell,cell,-size/2,-size/2,size,size)
+   }
    const start=performance.now()
    let previous=start
    function frame(now){
@@ -100,7 +104,16 @@
      const height=innerHeight
      const bounds=footer.getBoundingClientRect()
      const edge=bounds.top
-     rain.style.height=Math.max(0,Math.min(edge,height))+'px'
+     const width=innerWidth
+     ratio=Math.min(devicePixelRatio,1.5,Math.sqrt(3000000/(width*height)))
+     const w=Math.round(width*ratio),h=Math.round(height*ratio)
+     if(rain.width!==w||rain.height!==h){rain.width=w;rain.height=h}
+     c.setTransform(ratio,0,0,ratio,0,0)
+     c.clearRect(0,0,width,height)
+     c.save()
+     c.beginPath()
+     c.rect(0,0,width,Math.max(0,edge))
+     c.clip()
      const gravity=height*1.76
      let alive=false
      for(const drop of drops){
@@ -118,29 +131,45 @@
          drop.spin+=(12*flutter+.05*drop.vx-14*drop.angle-3*drop.spin)*dt
          drop.angle+=drop.spin*dt
          if(drop.y+drop.size*.86>=edge){
-           shatter(drop,time,bounds)
+           drop.hit=time
          }else if(drop.y>height){
            drop.done=true
-           drop.heart.remove()
            continue
          }else{
-           drop.heart.style.opacity=1
-           drop.heart.style.transform='translate3d('+drop.x+'px,'+drop.y+'px,0) rotate('+drop.angle+'rad)'
+           c.globalAlpha=1
+           draw(drop.row,0,drop.x+drop.size/2,drop.y+drop.size/2,drop.size,drop.angle)
            continue
          }
        }
-       // Keep the impact on the footer border even while the page scrolls.
        const age=time-drop.hit
-       const fade=Math.max(0,1-age/.42)
-       drop.heart.style.transform='translate3d('+drop.x+'px,'+(edge-drop.size*.86)+'px,0)'
-       for(const shard of drop.shards){
-         const x=shard.vx*age
-         const y=390*age*age-shard.vy*age
-         shard.el.style.transform='translate('+x+'px,'+y+'px) rotate('+(drop.angle+shard.spin*age)+'rad) scale('+fade+')'
+       if(age>=.54){drop.done=true;continue}
+       if(age>=.42)continue
+       const fade=1-age/.42
+       c.globalAlpha=fade
+       for(let j=0;j<drop.shards.length;j++){
+         const shard=drop.shards[j]
+         const x=drop.x+drop.size/2+(shard.vx+drop.vx*.3)*age
+         const y=edge-drop.size*.36+390*age*age-shard.vy*age
+         draw(drop.row,j+1,x,y,drop.size*fade,drop.angle+shard.spin*age)
        }
-       drop.heart.style.opacity=fade
-       drop.done=fade===0
      }
+     c.restore()
+     // Only the light crosses the border. Clip the entire pass once.
+     const span=Math.max(38,Math.min(68,width*.05))
+     c.save()
+     c.beginPath()
+     c.rect(bounds.left,edge-11,bounds.width,23)
+     c.clip()
+     for(const drop of drops){
+       if(drop.done||drop.hit===undefined)continue
+       const x=drop.x+drop.size/2
+       if(x<bounds.left||x>bounds.right)continue
+       const fade=1-(time-drop.hit)/.54
+       const size=span*(1.1-.78*fade*fade)
+       c.globalAlpha=.78*fade*fade
+       c.drawImage(sprites,5*cell,drop.row,2*cell,cell,x-size/2,edge-10,size,21)
+     }
+     c.restore()
      if(alive&&!motion.matches&&time<5)requestAnimationFrame(frame)
      else{rain.remove();rain=null}
    }

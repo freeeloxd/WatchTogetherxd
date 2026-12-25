@@ -11,8 +11,7 @@
 }
 #dedication::before{content:"";position:absolute;bottom:80%;left:50%;transform:translateX(-50%);width:min(360px,99vw);aspect-ratio:360/290;pointer-events:none;background:radial-gradient(ellipse at 50% 47%,#240d27ed 5%,#230c26bc 44%,transparent 72%);opacity:0;transition:opacity .45s}
 #dedication:has([aria-pressed=true])::before{opacity:1}
-#heartRain{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:2147483647}
-#heartRain svg{position:absolute;top:0;left:0;width:var(--size);height:var(--size);opacity:0}
+#heartRain{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2147483647}
 @media(prefers-reduced-motion:no-preference){
  #mariaHeart{filter:drop-shadow(0 1px 3px #371129) drop-shadow(0 0 7px #ff518387)}
  #forMaria[aria-pressed=true]+svg g{animation:heartBeat 1.65s 1.15s ease-in-out infinite}
@@ -22,13 +21,3 @@
  #dedication::before,#mariaHeart use,#forMaria[aria-pressed=true]+svg use{transition:none}
  #heartRain{display:none}
 }
-footer{position:relative}
-/* Centre each glow on the one-pixel top border. */
-#heartImpacts{position:absolute;inset:-11px 0 auto;height:21px;overflow:hidden;pointer-events:none;opacity:.8}
-#heartImpacts>div{
- position:absolute;width:clamp(38px,5vw,68px);height:100%;
- background:linear-gradient(90deg,transparent,currentColor,transparent) center/100% 1px no-repeat,
-            radial-gradient(ellipse,currentColor,transparent 68%) center/100% 4px no-repeat,
-            radial-gradient(ellipse,color-mix(in srgb,currentColor 40%,transparent),transparent 70%);
-}
-@media(prefers-reduced-motion:reduce){#heartImpacts{display:none}}
