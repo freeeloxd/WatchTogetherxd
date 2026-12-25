@@ -32,6 +32,7 @@ http.createServer(async(req,res)=>{
  const file=path==='/'?'index.html':path.slice(1)
  if(!/^[\w-]+\.(html|css|js|jpg|webp)$/.test(file))return end(404)
  const body=await readFile('public/'+file)
+ if(/\.(html|js|css)$/.test(file))res.setHeader('Cache-Control','no-cache')
  res.setHeader('content-type',({html:'text/html',css:'text/css',js:'text/javascript',jpg:'image/jpeg',webp:'image/webp'})[file.split('.')[1]])
  return res.end(body)
  }
