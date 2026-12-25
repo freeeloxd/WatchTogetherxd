@@ -29,8 +29,7 @@ function setupKinobox(post,film,getState){
      const pos=Number(data.time)
      if(data.time==null||!Number.isFinite(pos)||pos<0||pos>=86400)return
      if(!pos&&!sample)return
-     const paused=data.event==='pause'||(data.event!=='play'&&sample?.paused)
-     sample={pos,at:Date.now(),paused}
+     updateAlloha(data,pos)
      return
    }
    let pos
@@ -40,8 +39,58 @@ function setupKinobox(post,film,getState){
    if(typeof pos==='string'&&/^\d+(\.\d+)?$/.test(pos))pos=Number(pos)
    if(Number.isFinite(pos)&&pos>=0&&pos<86400)sample={pos,at:Date.now()}
  })
- function align(){}
+ let expectedSeek=null,lastControl=0,localUntil=0,ready=false
+ const alloha=()=>key?.startsWith('ALLOHA:')
+ function command(api,args={}){
+   if(frame?.isConnected)frame.contentWindow.postMessage(JSON.stringify({api,...args}),new URL(frame.src).origin)
+ }
+ function updateAlloha(data,pos){
+   const now=Date.now(),s=getState()
+   if(!s||s.kinobox!==key)return
+   if(!ready&&pos<=0)return
+   const first=!ready
+   ready=true
+   const paused=data.event==='pause'||(data.event!=='play'&&sample?.paused===true)
+   sample={pos,at:now,paused}
+   if(first){
+     if(!s.at)sendPosition(pos,!paused)
+     else align(s.t,true)
+     return
+   }
+   if(data.event==='seek'){
+     if(expectedSeek&&now-expectedSeek.at<5000&&Math.abs(expectedSeek.pos-pos)<1.5){expectedSeek=null;return}
+     sendPosition(pos,!paused)
+   }else if(data.event==='pause'||data.event==='play'){
+     if(s.play===!paused||now-lastControl<1200)return
+     sendPosition(pos,!paused)
+   }
+ }
+ function sendPosition(t,play){
+   localUntil=Date.now()+650
+   post({t,play})
+ }
+ function align(t,force=false){
+   if(!alloha()||!sample||!ready||advert||!frame?.isConnected)return
+   const s=getState(),now=Date.now()
+   if(!s.at||(!force&&now<localUntil))return
+   if(!sample.paused&&now-sample.at>2500){drift.textContent='Ожидаем позицию ALLOHA';return}
+   const gap=Math.abs(sample.pos-t)
+   if(gap>(force ? .25 : .95)&&(!expectedSeek||now-expectedSeek.at>3500||force)){
+     expectedSeek={pos:t,at:now}
+     command('seek',{value:t})
+   }
+   if(sample.paused===s.play&&(force||now-lastControl>3500)){
+     lastControl=now
+     command(s.play?'play':'pause')
+   }
+   drift.textContent=sample.paused===s.play?'Ждём плеер…':gap>.95?'Сверяем позицию…':'● ALLOHA · '+(s.play?'Просмотр':'Пауза')
+ }
+
  function sync(){
+   if(alloha()){
+     if(!ready){drift.textContent='Нажмите ▶ в ALLOHA и дождитесь начала фильма';return}
+     post({sync:true});return
+   }
    const value=prompt('Поставьте видео на паузу. Введите общую отметку (минуты:секунды). После отсчёта нажмите ▶ одновременно.', '00:00')
    if(value===null)return
    if(!/^\d{1,3}:[0-5]\d$/.test(value)){drift.textContent='Укажите время в формате 00:00';return}
@@ -66,9 +115,10 @@ function setupKinobox(post,film,getState){
  kbPlayer.onchange=()=>voicesFor(kbPlayer.value)
  kbOpen.onclick=()=>post({kinobox:kbVoice.value})
  function open(s){
-   if(key===s.kinobox&&frame?.isConnected){return true}
+   if(key===s.kinobox&&frame?.isConnected){align(s.t,true);return true}
+   ready=false;expectedSeek=null;lastControl=localUntil=0
    clearInterval(timer);sample=null;advert=false;started=0;key=s.kinobox
-   $('#sync').textContent=key?'Ручной отсчёт':'↻ Синхронизировать'
+   $('#sync').textContent=key&&!alloha()?'Ручной отсчёт':'↻ Синхронизировать'
    kbScreen.replaceChildren();frame=null
    if(!key)return false
    const item=choices.find(x=>x.key===key)
@@ -79,7 +129,7 @@ function setupKinobox(post,film,getState){
    frame.allow='autoplay; fullscreen; picture-in-picture'
    frame.title=item.type;frame.src=item.iframeUrl
    kbScreen.append(frame)
-   drift.textContent='Для общего просмотра выберите «Поделиться вкладкой» или «Синхронный плеер».'
+   drift.textContent=alloha()?'Нажмите ▶ у обоих и дождитесь начала фильма':'Для общего просмотра выберите «Поделиться вкладкой» или «Синхронный плеер».'
    return true
  }
  async function load(){
