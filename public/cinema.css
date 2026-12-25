@@ -1,0 +1,141 @@
+/* Shared lighting and material colours */
+:root {
+ --light:187 142 255;
+ --hot:255 146 199;
+ --panel:30 24 48;
+ --base:#0d0b16;
+ --shine:linear-gradient(115deg,#ffd0eb -15%,#d1aeff 44%,#a28aff);
+ --ink:#241139;
+ --rim:1px solid #ffffff20;
+ --glass:linear-gradient(155deg,#ffffff14,#ffffff04),rgb(var(--panel) / .86);
+}
+html[data-theme=graphite]{
+ --light:179 201 219;--hot:148 164 178;--panel:33 36 41;--base:#101114;
+ --shine:linear-gradient(115deg,#fff,#d5dee6 50%,#9fafc1);--ink:#131820;
+}
+html:root body{
+ background:radial-gradient(ellipse at 68% 0,rgb(var(--poster,var(--light)) / .18),transparent 55vw),
+ radial-gradient(ellipse at 0 30%,rgb(var(--light) / .12),transparent 42vw),var(--base) fixed;
+}
+header{margin-block:14px 22px;padding:12px 16px;height:auto;background:var(--glass);border:var(--rim);border-radius:24px;box-shadow:inset 0 1px #ffffff0e,0 10px 28px #0002}
+.logo span{display:grid;place-items:center;width:42px;height:42px;background:var(--shine);border-radius:14px;font-size:26px;box-shadow:0 4px 18px rgb(var(--light) / .22);transform:rotate(-7deg)}
+nav{gap:16px}
+nav button,#filters button{gap:7px}
+nav svg,#filters svg{width:17px;height:17px}
+nav .active{color:rgb(var(--light));text-shadow:0 0 18px rgb(var(--light) / .52)}
+#searchBox,#chat input,#nickname{border:var(--rim);background:#0003;box-shadow:inset 0 2px 6px #0003}
+#searchBox:focus-within,#chat input:focus,#nickname:focus{border-color:rgb(var(--light) / .7)}
+#appearance{background:#0002;border:var(--rim)}
+#profileBtn,#watch #people span{box-shadow:0 0 0 2px var(--base),0 0 0 4px rgb(var(--light) / .5)}
+/* Raised buttons */
+html body :is(.mint,#invite,#kbOpen,#shelf [aria-pressed=true]){
+ background:linear-gradient(180deg,#ffffff30,transparent 58%),var(--shine);
+ color:var(--ink);font-weight:750;border:1px solid #ffffff52;border-radius:15px;
+ box-shadow:inset 0 1px 0 #ffffff8c,inset 0 -2px 1px #0002,0 3px 0 rgb(var(--light) / .36),0 6px 21px rgb(var(--light) / .19);
+}
+html body :is(#toggleChat,#filters button,#save,#pairSave,.square,.arrows button,#shelf button[aria-pressed=false],#shareList,#closeDialog,#kbMenu select){
+ background:linear-gradient(165deg,#ffffff14,#ffffff03),rgb(var(--panel) / .92);
+ border:var(--rim);box-shadow:inset 0 1px #ffffff12,0 3px 8px #0003;color:#e5e3ef;
+}
+html body #filters button.active{
+ color:#fff;background:linear-gradient(130deg,rgb(var(--light) / .34),rgb(var(--hot) / .14)),var(--base);
+ border-color:rgb(var(--light) / .65);box-shadow:inset 0 1px #ffffff20,0 0 18px rgb(var(--light) / .14);
+}
+#filters .active svg,#pairSave svg,#save svg{color:rgb(var(--light))}
+html body :is(.mint,#invite,#toggleChat,#filters button,#save,#pairSave,.square,.arrows button,#shelf button,#closeDialog):hover{
+ transform:translateY(-2px);filter:brightness(1.13);border-color:rgb(var(--light) / .8)
+}
+html body :is(.mint,#invite,#toggleChat,#filters button,#save,#pairSave,.square,.arrows button,#shelf button,#closeDialog):active{
+ transform:translateY(2px);box-shadow:inset 0 2px 4px #0003
+}
+button:focus-visible{outline:2px solid rgb(var(--light));outline-offset:3px}
+/* Feature screen */
+#hero{border-radius:30px;border:1px solid #ffffff30;box-shadow:0 18px 46px #0005,0 0 55px rgb(var(--poster,var(--light)) / .12)}
+#hero .eyebrow{letter-spacing:2.4px;color:rgb(var(--hot))}
+#hero .eyebrow:before{content:'✦';height:auto;width:auto;font-size:20px;background:none}
+#hero h1{line-height:1.04;font-weight:850;text-shadow:0 4px 24px #0005}
+#hero .info b,.card span{background:#17131edd;color:#ffe098;border:1px solid #ffdc8040;border-radius:9px;padding:5px 9px}
+#hero .square{background:#17131e88}
+#hero .actions .mint{gap:10px}
+#hero .actions .mint svg{background:var(--ink);color:#fff;border-radius:50%;padding:5px;width:28px;height:28px}
+#hero .dots{right:3.5%;bottom:7%;transform:none;align-items:end;gap:10px}
+#hero .dots button{width:54px;height:77px;border:1px solid #ffffff55;border-radius:9px;background-size:cover;background-position:center;box-shadow:0 5px 12px #0008}
+#hero .dots button.active{outline:2px solid #fff;outline-offset:3px;transform:translateY(-6px)}
+#hero .arrows{bottom:calc(7% + 106px);right:3.5%}
+#hero .arrows button{background:#11101c75}
+#heading,#roomTitle{display:flex;align-items:center;gap:12px}
+#heading:before,#roomTitle:before{content:"";flex:none;width:5px;height:1em;border-radius:6px;background:var(--shine);box-shadow:0 0 14px rgb(var(--light) / .55)}
+#grid .card{padding:8px 8px 14px;border:var(--rim);border-radius:20px;background:var(--glass);box-shadow:0 7px 16px #0003;align-self:stretch}
+#grid .card img{border-radius:13px}
+#grid .card span{left:16px;top:16px;backdrop-filter:blur(8px)}
+#grid .card:hover{border-color:rgb(var(--light) / .7);box-shadow:0 10px 30px rgb(var(--light) / .15)}
+dialog::backdrop{background:#060611b8;backdrop-filter:blur(10px)}
+body dialog{border:1px solid rgb(var(--light) / .3);box-shadow:0 25px 100px #0009}
+#cover{box-shadow:0 10px 25px #0006}
+dialog :is(#save,#start,#pairSave){width:100%;height:46px;border-radius:14px;font-size:14px}
+/* Room */
+#watch>.row{flex-wrap:wrap}
+#watch #kbMenu{background:var(--glass);border:var(--rim);padding:10px 14px;border-radius:19px}
+#watch #kbMenu select{padding:10px;border-radius:11px;font-size:14px}
+#watch #kbOpen{height:40px}
+#watch #roomChat,#watch #people>div:not(.waiting){
+ background:radial-gradient(ellipse at top left,rgb(var(--light) / .13),transparent 70%),var(--glass);
+ border:var(--rim);box-shadow:inset 0 1px #ffffff0d,0 9px 22px #0002
+}
+#watch #people>div:nth-child(even):not(.waiting){background:linear-gradient(110deg,rgb(var(--hot) / .14),transparent),var(--glass)}
+#watch #people>div{gap:14px;padding-inline:15px}
+#roomChat>b{border-bottom:1px solid #ffffff16;padding:0 0 13px}
+#roomChat #online{color:#8de3c4;font-size:13px}
+#roomChat #online::before{content:"";display:inline-block;width:7px;height:7px;background:currentColor;box-shadow:0 0 8px currentColor;border-radius:100%;margin:0 6px 2px 1px}
+#roomChat #messages p{border:1px solid #ffffff15;box-shadow:0 3px 8px #0002}
+#roomChat #messages p.mine{background:linear-gradient(125deg,#584184,#463066)}
+#roomChat #messages p.theirs{background:linear-gradient(125deg,#235252,#163b43)}
+html[data-theme=graphite] #roomChat #messages p.mine{background:linear-gradient(125deg,#465566,#354354)}
+#roomChat #chat .mint{width:40px;border-radius:13px}
+@media(min-width:1161px) and (max-width:1330px){
+ header{width:96%;gap:12px}nav{gap:10px}nav button{font-size:13px}#create{padding:0 12px}
+}
+@media(max-width:1160px){header{gap:12px}#catalog .row{flex-wrap:wrap}}
+@media(max-width:850px){
+ #hero .dots{display:none}#hero .arrows{bottom:6%}
+ #filters{flex-wrap:wrap}
+}
+@media(max-width:760px){
+ header{padding:10px;gap:9px;width:95%;border-radius:18px}
+ nav{gap:9px}nav svg{display:none}
+ .logo span{width:34px;height:34px;font-size:21px}
+ #watch #people>div{padding-inline:10px}
+ #watch #kbMenu{padding:9px}
+ #filters button{font-size:12px;padding:9px 11px;gap:5px}
+ #filters{gap:6px}
+}
+@media(max-width:600px){
+ #hero{padding:18px 17px 66px;height:440px;border-radius:22px}
+ #hero .arrows{bottom:13px;right:17px}
+ #hero .arrows button{width:35px;height:35px}
+ #hero .dots{display:flex;bottom:25px;left:20px;right:auto}
+ #hero .dots button{width:8px;height:8px;background-image:none!important;background-color:#ffffff60;border:0}
+ #hero .dots button.active{width:23px;background:var(--shine);outline:none;transform:none}
+ #hero .actions .mint{padding:0 11px;gap:6px}
+ #grid .card{padding:5px 5px 12px;border-radius:16px}
+ #grid .card span{top:10px;left:10px;font-size:11px}
+ #catalog .row{margin:26px 0 16px}
+ #watch #people>div{gap:8px}
+ #watch #kbMenu select{padding:8px 4px;font-size:12px}
+}
+@media(max-width:380px){
+ header{grid-template-columns:minmax(0,1fr) 22px 64px 34px}
+ header nav button{font-size:11px}
+ #hero .actions .mint svg{display:none}
+}
+@media(prefers-reduced-motion:reduce){button{transition:none!important}}
+@media(max-width:760px){
+ header #create.mint{width:100%;margin:0;padding:0 6px;font-size:12px;gap:4px;min-width:0}
+ header #create i{display:none}
+ header #searchBox{max-width:100%;min-width:0}
+ header #appearance{max-width:100%}
+}
+@media(min-width:601px) and (max-width:850px){
+ #hero p{width:68%}
+ #hero .arrows{bottom:20px;right:20px}
+}

@@ -1,7 +1,22 @@
 const $=s=>document.querySelector(s)
 const icon=k=>'<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+({
+ house:'<path d="M3 10 12 3l9 7v11h-7v-7h-4v7H3z"/>',
+ link:'<path d="m9 15 6-6m-5-2 2-2a5 5 0 0 1 7 7l-2 2m-3 3-2 2a5 5 0 0 1-7-7l2-2"/>',
+ send:'<path d="M3 3 22 12 3 21l3-9zm3 9h15"/>',
+ pair:'<path d="M12 21 3.8 13A5.6 5.6 0 0 1 12 5.5 5.6 5.6 0 0 1 20.2 13Z"/>',
+ all:'<path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/>',
+ film:'<path d="M3 3h18v18H3zM7 3v18M17 3v18M3 8h4m10 0h4M3 16h4m10 0h4M7 12h10"/>',
+ tv:'<rect x="2" y="6" width="20" height="15" rx="3"/><path d="m8 2 4 4 4-4"/>',
+ spark:'<path d="M10 4q1 8 8 9-7 1-8 9-1-8-8-9 7-1 8-9ZM19 2v6m-3-3h6"/>',
+ face:'<circle cx="12" cy="12" r="9"/><path d="M9 10v1m6-1v1m-7 3q4 5 8 0"/>',
  search:'<circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>',plus:'<path d="M4 12h16M12 4v16"/>',play:'<path fill="currentColor" d="M6 4v16l13-8Z"/>',save:'<path d="M6 3h12v18l-6-4-6 4Z"/>',yes:'<path d="m4 12 5 5L20 6"/>',left:'<path d="m14 6-6 6 6 6"/>',right:'<path d="m10 6 6 6-6 6"/>'}[k])+'</svg>'
 document.querySelectorAll('i').forEach(el=>el.innerHTML=icon(el.dataset.i))
+function decorateButton(b,key,label){
+ b.innerHTML=icon(key)
+ if(label)b.append(label)
+}
+for(const [b,key] of [[home,'house'],[saved,'save'],[invite,'link'],[kbOpen,'play'],[start,'play']])decorateButton(b,key,b.textContent)
+decorateButton($('#chat .mint'),'send')
 const types=['Фильмы','Сериалы','Аниме','Мультфильмы'],favorites=JSON.parse(localStorage.favorites||'[]')
 const uid=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')
 function createRoom(m){location.href='/?room='+uid()+'&film='+(m?.id||'')+'&title='+encodeURIComponent(m?.n||'Комната для двоих')}
@@ -19,14 +34,15 @@ function toggle(m){
  else favorites.push(m)
  localStorage.favorites=JSON.stringify(favorites);render();updateSave()
 }
-function updateSave(){if(!selected)return;pairSave.textContent=shelfState.has(selected)?'Убрать из общих':'В общие закладки';save.textContent=liked(selected)?'Убрать из избранного':'В избранное'}
+function updateSave(){if(!selected)return;decorateButton(pairSave,'pair',shelfState.has(selected)?'Убрать из общих':'В общие закладки')
+ decorateButton(save,liked(selected)?'yes':'save',liked(selected)?'Убрать из избранного':'В избранное')}
 let available=[]
 fetch('/library').then(r=>r.json()).then(data=>{available=data;if(!room)render()}).catch(()=>{})
 function details(m){
  shelfState.activate()
  const ready=available.some(x=>x.id===m.id)
  availability.textContent=ready?'Видео готово. Выберите озвучку в комнате.':'В комнате можно выбрать плеер Kinobox.'
- start.textContent=ready?'Смотреть вместе':'Выбрать плеер'
+ decorateButton(start,'play',ready?'Смотреть вместе':'Выбрать плеер')
  selected=m;cover.src=m.p;titleText.textContent=m.n
  meta.textContent=[m.r&&'★ '+m.r,m.y,types[m.c]].filter(Boolean).join(' · ')
  glow(m,$('dialog'));updateSave();$('dialog').showModal()
@@ -45,6 +61,13 @@ function banner(){
  hero.style.setProperty('--pic','url(/'+(slide?m.id:'hero')+'.jpg)')
  hero.style.setProperty('--flip',slide?1:-1)
  hero.innerHTML='<div class="eyebrow">ВЫБОР ВЕЧЕРА</div><h1>'+m.n+'</h1><div class="info"><b>★ '+m.r+'</b> · '+m.y+' · '+genre+' · '+time+'</div><p>'+desc+'</p><div class="actions"><button class="mint">'+icon('play')+'Смотреть вместе</button><button class="square" aria-label="Избранное">'+icon(liked(m)?'yes':'save')+'</button></div><div class="dots">'+features.map((_,i)=>'<button aria-label="Слайд '+(i+1)+'" class="'+(i===slide?'active':'')+'"></button>').join('')+'</div><div class="arrows"><button aria-label="Назад">'+icon('left')+'</button><button aria-label="Далее">'+icon('right')+'</button></div>'
+ document.querySelectorAll('.dots button').forEach((button,i)=>{
+   const movie=titles[features[i][0]]
+   button.title=movie.n
+   button.setAttribute('aria-label',movie.n)
+   button.setAttribute('aria-pressed',String(i===slide))
+   button.style.backgroundImage='url('+movie.p+')'
+ })
  $('.actions .mint').onclick=()=>details(m)
  $('.square').onclick=()=>toggle(m)
  document.querySelectorAll('.dots button,.arrows button').forEach((el,i)=>el.onclick=()=>{slide=i<3?i:(slide+(i===3?2:1))%3;banner()})
@@ -69,7 +92,7 @@ async function render(){
  heading.textContent=only?'Избранное':q?'Результаты поиска':'Популярное'
  filters.replaceChildren()
  ;['Все',...types].forEach((t,i)=>{
- const b=document.createElement('button');b.textContent=t;b.className=category===i-1?'active':''
+ const b=document.createElement('button');decorateButton(b,['all','film','tv','spark','face'][i],t);b.className=category===i-1?'active':''
  b.onclick=()=>{category=i-1;render()};filters.append(b)
  })
  const fits=m=>category<0||m.c===category
@@ -120,7 +143,7 @@ function setup(){
    if(ru.active())return ru.read()
    return v.readyState&&!v.error?{pos:v.currentTime,mode:v.paused?'Пауза':v.readyState<3?'Загрузка':'Смотрит'}:{}
  })
- invite.onclick=async()=>{try{await navigator.clipboard.writeText(location.href);invite.textContent='Ссылка скопирована'}catch{prompt('Ссылка на комнату',location.href)}}
+ invite.onclick=async()=>{try{await navigator.clipboard.writeText(location.href);decorateButton(invite,'yes','Скопировано')}catch{prompt('Ссылка на комнату',location.href)}}
  source.onsubmit=e=>{e.preventDefault();const url=source.querySelector('input').value
  if(ru.link(url))return
  if(/^https?:\/\//i.test(url))post({url,name:'Видео по ссылке'})
