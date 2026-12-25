@@ -32,3 +32,51 @@ header{gap:2.1vw;height:88px}header,main{max-width:1390px}.mint,#sync{background
 @media(max-width:710px){.logo{flex:1}#profileBtn{order:1}nav{order:2}#create{order:3}#searchBox{flex-basis:100%}header{gap:10px}}
 footer{width:91%;max-width:1390px;margin:12px auto 0;padding:24px 0 32px;text-align:center;border-top:1px solid #ffffff14;color:#e6d9fc;font-size:16px;font-weight:600;letter-spacing:.3px}
 footer span{margin-right:3px}
+
+/* Viewing room */
+#watch:not([hidden]){
+  --rail:clamp(282px,23vw,360px);
+  display:grid;
+  width:96%;
+  max-width:1800px;
+  grid-template-columns:minmax(0,1fr) var(--rail);
+  grid-template-rows:auto auto 1fr;
+  grid-template-areas:"heading heading" "screen viewers" "screen chat";
+  gap:14px 20px;
+}
+#watch>.row{grid-area:heading;margin:4px 0 2px}
+#watch article{display:contents}
+#watch article>section{grid-area:screen;min-width:0}
+#watch aside{grid-area:chat;height:auto;min-height:255px;padding:16px;align-self:stretch}
+#watch #messages{flex:1 1 0;min-height:0;height:0}
+#watch #presence{grid-area:viewers;position:static;background:none;padding:0;margin:0;align-self:start;backdrop-filter:none}
+#watch #people{grid-template-columns:1fr;min-width:0;gap:8px}
+#watch #people>div{display:flex;padding:12px;gap:10px;border-radius:16px}
+#watch #people span{width:38px;height:38px;font-size:23px}
+#watch #people small{display:block;font-size:12px}
+#watch #people strong{margin-left:auto;font-size:20px}
+#watch #people .waiting{min-height:54px;font-size:14px}
+#watch #kb{padding:0;background:none;border:0}
+#watch #kbInfo{margin:8px 0 12px}
+#watch #syncRow{margin:12px 0 0}
+#watch #kbScreen iframe,#watch #deck{width:100%;aspect-ratio:16/9}
+@media(max-width:920px){
+  #watch:not([hidden]){width:94%;grid-template-columns:minmax(0,1fr);grid-template-areas:"heading" "screen" "viewers" "chat";grid-template-rows:auto auto auto 360px}
+  #watch #people{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:600px){
+  #watch #people>div:not(.waiting){display:grid;grid-template-columns:auto minmax(0,1fr);gap:7px;padding:10px}
+  #watch #people strong{margin:0;grid-column:1/-1}
+  #watch #people span{width:32px;height:32px;font-size:20px}
+  #watch #kbMenu{gap:7px}
+}
+@media(max-width:600px){
+  body:has(#watch:not([hidden])) header{margin:12px auto}
+  #watch>.row{gap:8px;align-items:center}
+  #watch #invite{font-size:12px;padding:0 10px}
+  #watch #kbMenu b{width:auto}
+  #watch #kbMenu select{flex:1;min-width:0;padding:9px 5px}
+  #watch #kbOpen{width:100%;height:38px}
+  #watch #kbInfo{font-size:12px;line-height:1.35}
+  #watch #syncRow{gap:8px;margin-top:8px}
+}
