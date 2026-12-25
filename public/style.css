@@ -96,13 +96,13 @@ body::before,body::after{
     radial-gradient(circle at 94% 63%,#fff8 1.1px,transparent 2px),
     radial-gradient(circle at 19% 51%,#e6dcff77 .8px,transparent 1.8px),
     radial-gradient(circle at 68% 93%,#fff6 .6px,transparent 1.5px);
-  background-size:347px 400px;
-  opacity:.64;
+  background-size:260px 400px;
+  opacity:.76;
   animation:snowfall 24s linear infinite;
 }
 body::after{
-  background-size:263px 307px;
-  opacity:.37;
+  background-size:197px 307px;
+  opacity:.46;
   animation:snowfall 33s linear -14s infinite;
   --fall:307px;
   --drift:-15px;
