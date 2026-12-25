@@ -18,7 +18,7 @@ try {
  #watch #toggleChat{height:38px;font-size:12px;padding:0 8px}
  #watch #toggleChat svg{width:16px}
 }
-</style><link rel="stylesheet" href="/extras.css"><link rel="stylesheet" href="/cinema.css">
+</style><link rel="stylesheet" href="/extras.css"><link rel="stylesheet" href="/cinema.css"><link rel="stylesheet" href="/letter.css">
 <header><a href="/" class="logo"><span aria-hidden="true">💩</span>Название не придумал</a><nav><button id="home">Главная</button><button id="saved">Избранное</button></nav><label id="searchBox"><i data-i="search"></i><input id="query" placeholder="Поиск фильмов и сериалов" type="search"></label><button class="mint" id="create"><i data-i="plus"></i>Создать комнату</button>
 <div id="appearance" role="group" aria-label="Оформление">
   <button id="snow" aria-label="Снегопад" title="Снегопад" aria-pressed="true">
@@ -64,7 +64,25 @@ try {
 <div id="buttons"><button id="pauseBtn" aria-label="Пуск или пауза">▶</button><button id="backBtn" title="Назад на 10 секунд">−10</button><button id="nextBtn" title="Вперёд на 10 секунд">+10</button><output id="clockText">0:00 / 0:00</output><button id="muteBtn" title="Звук">Звук</button><input id="volume" aria-label="Громкость" type="range" min="0" max="1" step=".01" value="1"><button id="expandBtn" title="На весь экран">⛶</button></div></div></div>
 <div id="syncRow"><small id="drift" role="status">Подключение…</small></div><details id="other" hidden><summary>Свой плеер и файлы</summary><div id="versions"><strong>Название не придумал</strong><select id="voices" aria-label="Озвучка"></select></div><p id="status"></p><form id="source"><input type="url" required placeholder="Прямая ссылка на MP4 или WebM"><button class="mint">Подключить</button></form><p>Или откройте одинаковый файл на обоих устройствах</p><input type="file" id="file" accept="video/*"></details></section><aside id="roomChat"><b>Чат комнаты · <span id="online"></span></b><div id="messages"></div><small id="typingHint" role="status"></small><div id="replyLine" hidden><span></span><button aria-label="Отменить ответ">×</button></div>
 <form id="chat"><div id="emojiMenu" hidden></div><button id="smiley" type="button" aria-expanded="false" aria-label="Смайлики">☺</button><input id="message" maxlength="500" placeholder="Сообщение…" required><button class="mint" aria-label="Отправить">➤</button></form></aside></article></main>
-<footer><span aria-hidden="true">❤️</span> Maria</footer>
+<footer>
+  <div id="dedication">
+    <button id="forMaria" aria-controls="letter" aria-expanded="false" aria-label="Письмо для Марии">
+      <svg width="26" height="22" viewBox="0 0 26 22" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+        <rect x="1" y="3" width="24" height="17" rx="4"/><path d="M2 5l11 8L24 5M2 18l8-7m14 7-8-7"/>
+        <path stroke="none" fill="#ff91b4" d="M13 16C2 9 10 5 13 9c3-4 11 0 0 7"/>
+      </svg>Maria
+    </button>
+    <div id="letter" hidden>
+      <div class="stardust" aria-hidden="true"></div>
+      <div class="envelope">
+        <div class="flap"></div>
+        <div class="note"><b>Маша,</b>моя любимая часть любого фильма — смотреть его с тобой.<i aria-hidden="true">♥</i></div>
+        <div class="pocket"></div><div class="seal" aria-hidden="true">♥</div>
+      </div>
+    </div>
+  </div>
+</footer>
+<script src="/letter.js"></script>
 <dialog><button id="closeDialog">×</button><img id="cover"><h2 id="titleText"></h2><p id="meta"></p><p id="availability"></p><button id="start" class="mint">Создать комнату</button><button id="save">В избранное</button><button id="pairSave"></button></dialog>
 <dialog id="profileBox"><form id="profileForm"><h2>Мой профиль</h2><input id="nickname" aria-label="Имя" maxlength="20" required placeholder="Как вас называть?"><div id="avatars"></div><button class="mint">Сохранить</button></form></dialog>
 <script src="/people.js?v=position1"></script><script src="/data.js"></script><script src="/controls.js"></script><script src="/kinobox.js?v=position1"></script><script src="/rutube.js?v=position1"></script><script src="/extras.js"></script><script src="/app.js?v=position1"></script>

@@ -139,3 +139,9 @@ html[data-theme=graphite] #roomChat #messages p.mine{background:linear-gradient(
  #hero p{width:68%}
  #hero .arrows{bottom:20px;right:20px}
 }
+/* Match the room edges while retaining the catalogue layout. */
+body:has(#watch:not([hidden])) header{width:96%;max-width:1800px}
+@media(max-width:920px){
+ body:has(#watch:not([hidden])) header{width:94%}
+}
+body:has(#watch.wide:not([hidden])) header{width:96%;max-width:none}
