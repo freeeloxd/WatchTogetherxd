@@ -62,20 +62,11 @@ try {
 <form id="chat"><div id="emojiMenu" hidden></div><button id="smiley" type="button" aria-expanded="false" aria-label="Смайлики">☺</button><input id="message" maxlength="500" placeholder="Сообщение…" required><button class="mint" aria-label="Отправить">➤</button></form></aside></div></article></main>
 <footer>
   <div id="dedication">
-    <button id="forMaria" aria-controls="letter" aria-expanded="false" aria-label="Письмо для Марии">
-      <svg width="26" height="22" viewBox="0 0 26 22" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
-        <rect x="1" y="3" width="24" height="17" rx="4"/><path d="M2 5l11 8L24 5M2 18l8-7m14 7-8-7"/>
-        <path stroke="none" fill="#ff91b4" d="M13 16C2 9 10 5 13 9c3-4 11 0 0 7"/>
-      </svg>Maria
-    </button>
-    <div id="letter" hidden>
-      <div class="stardust" aria-hidden="true"></div>
-      <div class="envelope">
-        <div class="flap"></div>
-        <div class="note"><b>Маша,</b>моя любимая часть любого фильма — смотреть его с тобой.<i aria-hidden="true">♥</i></div>
-        <div class="pocket"></div><div class="seal" aria-hidden="true">♥</div>
-      </div>
-    </div>
+    <button id="forMaria" aria-label="Maria" aria-pressed="false">Maria</button>
+    <svg id="mariaHeart" viewBox="0 0 360 290" aria-hidden="true">
+      <defs><path id="petal" d="M0 5C-2 3-6 0-6-2.6C-6-6-2-7 0-4C2-7 6-6 6-2.6C6 0 2 3 0 5Z"/></defs>
+      <g></g>
+    </svg>
   </div>
 </footer>
 <script src="/letter.js"></script>
