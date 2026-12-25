@@ -6,8 +6,6 @@ try {
 </script>
 <link rel="stylesheet" href="/style.css">
 <style>
-#watch.wide:not([hidden]){grid-template-columns:minmax(0,1fr);grid-template-areas:"heading" "screen";grid-template-rows:auto auto;max-width:none;width:96%}
-#watch.wide #presence,#watch.wide aside{display:none}
 #roomTitle{flex:1 1 200px}
 #toggleChat{height:46px;padding:0 14px;border:1px solid #ffffff29;border-radius:14px;gap:7px;background:#221e30}
 #toggleChat:hover,#watch.wide #toggleChat{color:var(--mint);border-color:#c5adff88}
@@ -55,13 +53,13 @@ try {
 <button id="personal">Личные</button><button id="shared">На двоих</button>
 <button id="shareList">Скопировать ссылку на список</button>
 <small id="listInfo"></small></section><div id="grid"></div></main>
-<main id="watch" hidden><div class="row"><h2 id="roomTitle"></h2><button id="toggleChat" aria-controls="presence roomChat" aria-expanded="true"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M15 4v16"/></svg><span>Скрыть чат</span></button><button class="mint" id="invite" title="Скопировать приглашение">Пригласить</button></div><div id="presence"><div id="people"></div></div><article><section><section id="kb" hidden><div id="kbMenu"><b>Kinobox</b><select aria-label="Плеер" id="kbPlayer"></select><select id="kbVoice" aria-label="Озвучка"></select><button id="kbOpen" class="mint">Открыть для двоих</button></div><small id="kbInfo"></small><div id="kbScreen"></div></section><div id="remote" hidden></div><div id="deck">
+<main id="watch" hidden><div class="row"><h2 id="roomTitle"></h2><button id="toggleChat" aria-controls="sidebar" aria-expanded="true"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M15 4v16"/></svg><span>Скрыть чат</span></button><button class="mint" id="invite" title="Скопировать приглашение">Пригласить</button></div><article><section><section id="kb" hidden><div id="kbMenu"><b>Kinobox</b><select aria-label="Плеер" id="kbPlayer"></select><select id="kbVoice" aria-label="Озвучка"></select><button id="kbOpen" class="mint">Открыть для двоих</button></div><small id="kbInfo"></small><div id="kbScreen"></div></section><div id="remote" hidden></div><div id="deck">
 <video playsinline preload="metadata"></video>
 <button id="centerPlay" aria-label="Воспроизвести">▶</button>
 <div id="bar"><input id="timeline" aria-label="Позиция" type="range" min="0" max="1" step="0.1" value="0">
 <div id="buttons"><button id="pauseBtn" aria-label="Пуск или пауза">▶</button><button id="backBtn" title="Назад на 10 секунд">−10</button><button id="nextBtn" title="Вперёд на 10 секунд">+10</button><output id="clockText">0:00 / 0:00</output><button id="muteBtn" title="Звук">Звук</button><input id="volume" aria-label="Громкость" type="range" min="0" max="1" step=".01" value="1"><button id="expandBtn" title="На весь экран">⛶</button></div></div></div>
-<div id="syncRow"><small id="drift" role="status">Подключение…</small></div><details id="other" hidden><summary>Свой плеер и файлы</summary><div id="versions"><strong>Название не придумал</strong><select id="voices" aria-label="Озвучка"></select></div><p id="status"></p><form id="source"><input type="url" required placeholder="Прямая ссылка на MP4 или WebM"><button class="mint">Подключить</button></form><p>Или откройте одинаковый файл на обоих устройствах</p><input type="file" id="file" accept="video/*"></details></section><aside id="roomChat"><b>Чат комнаты · <span id="online"></span></b><div id="messages"></div><small id="typingHint" role="status"></small><div id="replyLine" hidden><span></span><button aria-label="Отменить ответ">×</button></div>
-<form id="chat"><div id="emojiMenu" hidden></div><button id="smiley" type="button" aria-expanded="false" aria-label="Смайлики">☺</button><input id="message" maxlength="500" placeholder="Сообщение…" required><button class="mint" aria-label="Отправить">➤</button></form></aside></article></main>
+<div id="syncRow"><small id="drift" role="status">Подключение…</small></div><details id="other" hidden><summary>Свой плеер и файлы</summary><div id="versions"><strong>Название не придумал</strong><select id="voices" aria-label="Озвучка"></select></div><p id="status"></p><form id="source"><input type="url" required placeholder="Прямая ссылка на MP4 или WebM"><button class="mint">Подключить</button></form><p>Или откройте одинаковый файл на обоих устройствах</p><input type="file" id="file" accept="video/*"></details></section><div id="sidebar"><div id="presence"><div id="people"></div></div><aside id="roomChat"><b>Чат комнаты · <span id="online"></span></b><div id="messages"></div><small id="typingHint" role="status"></small><div id="replyLine" hidden><span></span><button aria-label="Отменить ответ">×</button></div>
+<form id="chat"><div id="emojiMenu" hidden></div><button id="smiley" type="button" aria-expanded="false" aria-label="Смайлики">☺</button><input id="message" maxlength="500" placeholder="Сообщение…" required><button class="mint" aria-label="Отправить">➤</button></form></aside></div></article></main>
 <footer>
   <div id="dedication">
     <button id="forMaria" aria-controls="letter" aria-expanded="false" aria-label="Письмо для Марии">
@@ -87,6 +85,14 @@ try {
 <script>
 document.getElementById('toggleChat').addEventListener('click',function(){
   const wide=document.getElementById('watch').classList.toggle('wide')
+  document.getElementById('sidebar').inert=wide
+  if(!wide){
+    const room=document.getElementById('watch')
+    const messages=document.getElementById('messages')
+    Promise.allSettled(room.getAnimations().map(animation=>animation.finished)).then(()=>{
+      if(!room.classList.contains('wide'))messages.scrollTop=messages.scrollHeight
+    })
+  }
   this.setAttribute('aria-expanded',String(!wide))
   this.querySelector('span').textContent=wide?'Показать чат':'Скрыть чат'
 })

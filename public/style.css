@@ -37,13 +37,24 @@ footer span{margin-right:3px}
 #watch:not([hidden]){
   --rail:clamp(282px,23vw,360px);
   display:grid;
-  width:96%;
-  max-width:1800px;
+  width:min(96%,1800px);
+  max-width:none;
   grid-template-columns:minmax(0,1fr) var(--rail);
-  grid-template-rows:auto auto 1fr;
-  grid-template-areas:"heading heading" "screen viewers" "screen chat";
+  grid-template-rows:auto auto;
+  grid-template-areas:"heading heading" "screen sidebar";
   gap:14px 20px;
 }
+#watch.wide:not([hidden]){
+  width:96%;
+  grid-template-columns:minmax(0,1fr) 0px;
+  column-gap:0;
+}
+#sidebar{
+  grid-area:sidebar;display:grid;min-width:0;min-height:0;overflow:clip;
+  grid-template-columns:var(--rail);grid-template-rows:auto minmax(255px,1fr);
+  grid-template-areas:"viewers" "chat";row-gap:14px;
+}
+#watch.wide #sidebar{opacity:0;visibility:hidden;pointer-events:none}
 #watch>.row{grid-area:heading;margin:4px 0 2px}
 #watch article{display:contents}
 #watch article>section{grid-area:screen;min-width:0}
@@ -61,7 +72,11 @@ footer span{margin-right:3px}
 #watch #syncRow{margin:12px 0 0}
 #watch #kbScreen iframe,#watch #deck{width:100%;aspect-ratio:16/9}
 @media(max-width:920px){
-  #watch:not([hidden]){width:94%;grid-template-columns:minmax(0,1fr);grid-template-areas:"heading" "screen" "viewers" "chat";grid-template-rows:auto auto auto 360px}
+  #watch:not([hidden]){width:94%;grid-template-columns:minmax(0,1fr);grid-template-areas:"heading" "screen" "sidebar";grid-template-rows:auto auto minmax(0,1fr);row-gap:0}
+  #watch.wide:not([hidden]){grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,0fr)}
+  #watch>.row{margin-bottom:16px}
+  #sidebar{grid-template-columns:minmax(0,1fr);grid-template-rows:14px auto 360px;grid-template-areas:"." "viewers" "chat";row-gap:0}
+  #watch #presence{margin-bottom:14px}
   #watch #people{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
 @media(max-width:600px){

@@ -140,8 +140,18 @@ html[data-theme=graphite] #roomChat #messages p.mine{background:linear-gradient(
  #hero .arrows{bottom:20px;right:20px}
 }
 /* Match the room edges while retaining the catalogue layout. */
-body:has(#watch:not([hidden])) header{width:96%;max-width:1800px}
+body:has(#watch:not([hidden])) header{width:min(96%,1800px);max-width:none}
 @media(max-width:920px){
  body:has(#watch:not([hidden])) header{width:94%}
 }
 body:has(#watch.wide:not([hidden])) header{width:96%;max-width:none}
+
+@media(prefers-reduced-motion:no-preference){
+  body:has(#watch:not([hidden])){--resize:380ms cubic-bezier(.4,0,.2,1)}
+  body:has(#watch:not([hidden])) header{transition:width var(--resize)}
+  #watch:not([hidden]){
+    transition:width var(--resize),grid-template-columns var(--resize),column-gap var(--resize),grid-template-rows var(--resize);
+  }
+  #sidebar{transition:opacity 220ms ease 100ms,visibility 0s}
+  #watch.wide #sidebar{transition:opacity 190ms ease,visibility 0s 190ms}
+}
