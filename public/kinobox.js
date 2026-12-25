@@ -5,6 +5,7 @@ function setupKinobox(post,film,getState){
    if(advert)return {mode:'Реклама'}
    if(!sample)return started?{pos:(Date.now()-started)/1000,mode:'≈ С запуска'}:{mode:'Ждём позицию'}
    const age=Math.floor((Date.now()-sample.at)/1000)
+   if(sample.paused)return {pos:sample.pos,mode:'Пауза'}
    if(age>120)return {mode:'Нет данных'}
    return {pos:sample.pos,mode:age<3?'По плееру':age+' с назад'}
  }
@@ -24,6 +25,14 @@ function setupKinobox(post,film,getState){
    }
    if(data.event==='ended'||data.event==='playerReady'){sample=null;started=0;return}
    if(advert)return
+   if(key?.startsWith('ALLOHA:')&&['timeupdate','pause','play','seek','seeked','seeking'].includes(data.event)){
+     const pos=Number(data.time)
+     if(data.time==null||!Number.isFinite(pos)||pos<0||pos>=86400)return
+     if(!pos&&!sample)return
+     const paused=data.event==='pause'||(data.event!=='play'&&sample?.paused)
+     sample={pos,at:Date.now(),paused}
+     return
+   }
    let pos
    if(data.event==='viewProgress')pos=data.time
    if(data.key==='kodik_player_time_update')pos=data.value
