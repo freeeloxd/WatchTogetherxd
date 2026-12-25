@@ -184,8 +184,60 @@ function setup(){
  badge.id='unreadCount'
  badge.setAttribute('role','status')
  badge.setAttribute('aria-live','polite')
+ const screenButton=document.createElement('button')
+ screenButton.id='screenChat'
+ screenButton.textContent='⛶  На весь экран с чатом'
+ screenButton.title='Показывать новые сообщения поверх видео'
+ $('#syncRow').append(screenButton)
+ const screenHost=()=>$('#kbScreen iframe')?.parentElement||$('#remote iframe')?.parentElement||deck
+ function updateScreenButton(){
+   screenButton.hidden=screenHost()===deck||!document.fullscreenEnabled
+ }
+ for(const target of [$('#kbScreen'),$('#remote')]){
+   new MutationObserver(updateScreenButton).observe(target,{childList:true})
+ }
+ updateScreenButton()
+ const expand=async()=>{
+   try{
+     if(document.fullscreenElement)await document.exitFullscreen()
+     else await screenHost().requestFullscreen()
+   }catch{drift.textContent='Браузер не разрешил полноэкранный режим'}
+ }
+ screenButton.onclick=expand
+ if(document.fullscreenEnabled)expandBtn.onclick=expand
+ function notifyVideo(item){
+   const host=screenHost()
+   if(document.fullscreenElement!==host&&(!watch.classList.contains('wide')||document.fullscreenElement))return
+   if(host.hidden)return
+   let overlay=host.querySelector('.videoNotices')
+   if(!overlay){
+     overlay=document.createElement('div')
+     overlay.className='videoNotices'
+     overlay.setAttribute('aria-hidden','true')
+     host.append(overlay)
+   }
+   const note=document.createElement('div')
+   const author=document.createElement('b')
+   author.textContent=(item.n||'Собеседник')+' · '
+   note.append(author,item.msg)
+   if(overlay.childElementCount>=2)overlay.firstElementChild.remove()
+   overlay.append(note)
+   setTimeout(()=>note.remove(),2500)
+ }
  const chatStyles=document.createElement('style')
  chatStyles.textContent=`
+ #screenChat{margin-left:auto;color:#dfd1ff;border:1px solid #ffffff25;background:#271f38;border-radius:12px;padding:11px 14px;font-size:14px}
+ #screenChat:hover{background:#403254}
+ #kbScreen,#remote{position:relative}
+ #watch :is(#kbScreen,#remote,#deck):fullscreen{width:100%;height:100%;background:black;border-radius:0}
+ #watch :is(#kbScreen,#remote):fullscreen iframe{display:block;width:100%;height:100%;border-radius:0}
+ #remote:fullscreen p{display:none}
+ .videoNotices{position:absolute;inset:5% auto auto 3%;z-index:10;pointer-events:none;user-select:none;display:grid;justify-items:start;gap:5px;width:min(78%,440px)}
+ .videoNotices>div{max-width:100%;overflow:hidden;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;padding:5px 10px;border-radius:10px;background:rgba(12,9,23,.28);color:rgba(255,255,255,.82);font-size:clamp(13px,1.25vw,19px);line-height:1.35;text-shadow:0 1px 3px #000b;animation:videoNotice 2.5s ease both}
+ .videoNotices b{color:rgba(170,255,237,.85)}
+ @keyframes videoNotice{0%,100%{opacity:0}7%,80%{opacity:1}}
+ @media(max-width:600px){#screenChat{margin-left:0}.videoNotices>div{-webkit-line-clamp:1}}
+
  #toggleChat{position:relative}
  #unreadCount{position:absolute;top:-8px;right:-7px;min-width:21px;padding:0 5px;line-height:21px;border-radius:20px;background:#ff92bf;color:#301025;font-size:12px;font-weight:800;box-shadow:0 0 0 2px #15111e;font-variant-numeric:tabular-nums}
  #messages{margin:12px 0;padding-right:3px}
@@ -238,6 +290,7 @@ function setup(){
  }
  for(const item of d.chat||[]){
    const mine=item.user===user
+   if(!mine&&!d.s)notifyVideo(item)
    const bubble=document.createElement('p')
    const author=document.createElement('b')
    bubble.className=mine?'mine':'theirs'
