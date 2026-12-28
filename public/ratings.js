@@ -18,25 +18,78 @@ function setupRatings(openFilm,current){
    const at=Math.max(Date.now(),(prev?.at||0)+1)
    change([prev?.score===score?{id,slot,at,deleted:true}:{id,n,p,y,c,r,at,slot,score}])
  }
+ function tint(node,value){
+   node.style.setProperty('--hue',String(138*(value-1)/9))
+   node.classList.add('scoreTint')
+ }
+ function hideTouch(){
+   panel.querySelectorAll('.touchOpen').forEach(cell=>cell.classList.remove('touchOpen'))
+ }
+ dialog.addEventListener('close',hideTouch)
+ document.addEventListener('pointerdown',e=>{
+   if(!e.target.closest('.touchOpen'))hideTouch()
+ })
  labels.forEach((name,slot)=>{
    const row=document.createElement('div')
-   row.append(name)
+   const caption=document.createElement('span')
+   caption.textContent=name
+   row.append(caption)
    for(let score=1;score<=10;score++){
-     const button=document.createElement('button')
-     button.textContent=score
-     button.setAttribute('aria-label',name+' · '+score+' из 10')
-     button.onclick=()=>rate(slot,score)
-     buttons.push({button,slot,score})
-     row.append(button)
+     const cell=document.createElement('span')
+     cell.className='scoreCell'
+     row.append(cell)
+     function option(value){
+       const button=document.createElement('button')
+       button.type='button'
+       button.textContent=value
+       button.setAttribute('aria-label',name+' · '+value+' из 10')
+       tint(button,value)
+       button.onclick=()=>{hideTouch();rate(slot,value)}
+       buttons.push({button,slot,score:value})
+       cell.append(button)
+       return button
+     }
+     const whole=option(score)
+     if(score===10)continue
+     const half=option(score+0.5)
+     half.classList.add('halfScore')
+     let timer,held=false
+     whole.addEventListener('pointerdown',e=>{
+       held=false
+       if(e.pointerType!=='touch')return
+       timer=setTimeout(()=>{held=true;cell.classList.add('touchOpen')},380)
+     })
+     for(const event of ['pointerup','pointercancel','pointerleave']){
+       whole.addEventListener(event,()=>clearTimeout(timer))
+     }
+     whole.addEventListener('contextmenu',e=>e.preventDefault())
+     whole.addEventListener('click',e=>{
+       if(held&&e.detail){held=false;e.stopImmediatePropagation()}
+     },true)
    }
    panel.append(row)
  })
  function edit(){
    if(!dialog.open)sync()
+   labels.forEach((name,slot)=>{
+     const selected=records.get(current().id+':'+slot)?.score
+     const caption=panel.children[slot+1].firstElementChild
+     caption.textContent=name
+     if(selected){
+       const value=document.createElement('b')
+       value.textContent=selected
+       tint(value,selected)
+       caption.append(value)
+     }
+   })
    for(const {button,slot,score} of buttons){
-     const active=records.get(current().id+':'+slot)?.score===score
-     button.setAttribute('aria-pressed',active)
-     button.title=active?'Снять оценку':'Поставить '+score
+     const selected=records.get(current().id+':'+slot)?.score
+     button.setAttribute('aria-pressed',selected===score)
+     if(Number.isInteger(score)){
+       const fractional=selected===score+0.5
+       button.classList.toggle('hasHalf',fractional)
+       tint(button,fractional?selected:score)
+     }
    }
  }
  function draw(){
@@ -58,8 +111,13 @@ function setupRatings(openFilm,current){
      card.querySelector('img').src=m.p
      card.querySelector('small').textContent=[m.y,types[m.c]].filter(Boolean).join(' · ')
      card.querySelector('strong').textContent=m.n
-     card.querySelectorAll('b').forEach((el,i)=>el.textContent=[a,b][i]||'—')
+     card.querySelectorAll('b').forEach((el,i)=>{
+       const value=[a,b][i]
+       el.textContent=value||'—'
+       if(value)tint(el,value)
+     })
      card.querySelector('.average').textContent=a&&b?'★ '+((a+b)/2).toLocaleString('ru')+' вместе'+(a===b?'  ·  Совпали ♡':''):'Ждём вторую оценку'
+     if(a&&b)tint(card.querySelector('.average'),(a+b)/2)
      card.onclick=()=>openFilm(m)
      reviews.append(card)
    }

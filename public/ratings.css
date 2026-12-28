@@ -49,12 +49,51 @@ dialog #titleText{margin:6px 0;overflow-wrap:anywhere}
 #scoreEditor small{color:#ffffffa8;font-weight:400}
 #scoreEditor>div+div{--tone:var(--light);display:grid;grid-template-columns:84px repeat(10,1fr);align-items:center;gap:3px;font-size:13px;color:rgb(var(--tone))}
 #scoreEditor>div:last-child{--tone:var(--hot)}
-#scoreEditor button{font-size:13px;height:34px;padding:0;border-radius:8px;background:#ffffff0d;min-width:0}
-#scoreEditor button:hover{background:rgb(var(--tone) / .25)}
-#scoreEditor button[aria-pressed=true]{color:var(--ink);background:rgb(var(--tone))}
+#scoreEditor .scoreCell{position:relative;min-width:0}
+.scoreTint{
+ --low:hsl(calc(var(--hue) - 7) 88% 65%);
+ --high:hsl(calc(var(--hue) + 7) 96% 78%);
+ --wash:linear-gradient(145deg,var(--high),var(--low));
+}
+#reviews .scoreTint{color:hsl(var(--hue) 92% 73%);background:var(--wash);background-clip:text;-webkit-text-fill-color:transparent}
+#scoreEditor button{
+ width:100%;height:34px;padding:0;min-width:0;border-radius:8px;
+ font:600 13px/1 system-ui;font-variant-numeric:tabular-nums;
+ color:hsl(var(--hue) 96% 74%);
+ background:linear-gradient(150deg,hsl(var(--hue) 90% 65% / .17),hsl(var(--hue) 80% 56% / .055));
+ box-shadow:inset 0 0 0 1px hsl(var(--hue) 95% 73% / .11);
+ transition:color .18s,transform .18s,box-shadow .18s,filter .18s;
+ -webkit-touch-callout:none;user-select:none
+}
+#scoreEditor button:is(:hover,:focus-visible){
+ box-shadow:inset 0 0 0 1px var(--high),0 0 12px hsl(var(--hue) 85% 58% / .24);
+ filter:brightness(1.12)
+}
+#scoreEditor button:is([aria-pressed=true],.hasHalf){
+ color:#181521;background:var(--wash);box-shadow:0 2px 12px hsl(var(--hue) 80% 60% / .3)
+}
+#scoreEditor .scoreCell .hasHalf{background:linear-gradient(to top,hsl(var(--hue) 88% 67% / .32) 50%,hsl(var(--hue) 88% 67% / .09) 50%);color:var(--high);box-shadow:inset 0 0 0 1px var(--low)}
+#scoreEditor span>b{display:block;color:hsl(var(--hue) 96% 74%);font-size:14px}
+#scoreEditor .halfScore{
+ position:absolute;z-index:5;bottom:calc(100% + 6px);left:50%;width:46px;height:31px;
+ background:var(--wash);color:#17141c;box-shadow:0 5px 16px #0008;
+ opacity:0;visibility:hidden;transform:translate(-50%,5px) scale(.92);
+ transition:opacity .15s,transform .15s,visibility 0s .15s
+}
+#scoreEditor .halfScore:before{content:"";position:absolute;inset:100% 0 auto;height:8px}
+#scoreEditor .halfScore:after{content:"";position:absolute;top:100%;left:50%;transform:translateX(-50%);border:5px solid transparent;border-top-color:var(--low)}
+#scoreEditor .scoreCell:is(.touchOpen,:has(:focus-visible)) .halfScore{
+ visibility:visible;opacity:1;transform:translate(-50%,0);transition-delay:0s
+}
+@media(hover:hover){
+ #scoreEditor .scoreCell:hover .halfScore{
+  visibility:visible;opacity:1;transform:translate(-50%,0);transition-delay:90ms
+ }
+}
+@media(prefers-reduced-motion:reduce){#scoreEditor .scoreCell button{transition:none}}
 @media(max-width:420px){
  #scoreEditor>div+div{grid-template-columns:84px repeat(5,1fr)}
- #scoreEditor button:nth-child(6){grid-column:2}
+ #scoreEditor .scoreCell:nth-child(7){grid-column:2}
  .journalTop{gap:6px}
  #addScore{padding:0 8px;font-size:12px;flex:auto}
  .review{gap:10px;padding:10px}
