@@ -1,5 +1,6 @@
 const $=s=>document.querySelector(s)
 const icon=k=>'<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+({
+ star:'<path d="m12 2 3 6.5 7 1-5 5 1.2 7L12 18l-6.2 3.5 1.2-7-5-5 7-1Z"/>',
  house:'<path d="M3 10 12 3l9 7v11h-7v-7h-4v7H3z"/>',
  link:'<path d="m9 15 6-6m-5-2 2-2a5 5 0 0 1 7 7l-2 2m-3 3-2 2a5 5 0 0 1-7-7l2-2"/>',
  send:'<path d="M3 3 22 12 3 21l3-9zm3 9h15"/>',
@@ -15,7 +16,7 @@ function decorateButton(b,key,label){
  b.innerHTML=icon(key)
  if(label)b.append(label)
 }
-for(const [b,key] of [[home,'house'],[saved,'save'],[invite,'link'],[kbOpen,'play'],[start,'play']])decorateButton(b,key,b.textContent)
+for(const [b,key] of [[rated,'star'],[home,'house'],[saved,'save'],[invite,'link'],[kbOpen,'play'],[start,'play']])decorateButton(b,key,b.textContent)
 decorateButton($('#chat .mint'),'send')
 const types=['Фильмы','Сериалы','Аниме','Мультфильмы'],favorites=JSON.parse(localStorage.favorites||'[]')
 const uid=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')
@@ -24,10 +25,27 @@ create.onclick=()=>createRoom()
 const params=new URLSearchParams(location.search),room=params.get('room')
 let only=false,category=-1,selected,slide=0,request=0
 const shelfState=setupShelf(uid,()=>{if(only)render();if(selected)updateSave()})
-function navigate(fav){if(room){location.href=fav?'/#saved':'/';return}
- only=fav;category=-1;query.value='';render()}
-home.onclick=()=>navigate(false)
-saved.onclick=()=>navigate(true)
+const ratings=setupRatings(shelfState.key,details,()=>selected)
+function navigate(hash){
+ if(room){location.href='/'+hash;return}
+ if(location.hash!==hash)history.pushState(null,'','/'+hash)
+ only=hash==='#saved'
+ journal.hidden=hash!=='#ratings'
+ catalog.hidden=!journal.hidden
+ rated.classList.toggle('active',!journal.hidden)
+ category=-1;query.value=''
+ query.placeholder=journal.hidden?'Поиск фильмов и сериалов':'Поиск по оценкам'
+ render()
+ if(!journal.hidden)ratings.sync()
+}
+home.onclick=()=>navigate('')
+saved.onclick=()=>navigate('#saved')
+rated.onclick=()=>navigate('#ratings')
+addScore.onclick=()=>{navigate('');query.focus()}
+if(!room)window.addEventListener('popstate',()=>{
+ if(/^#(?:list|ratings)=[a-f0-9]{32}$/.test(location.hash))location.reload()
+ else navigate(location.hash)
+})
 const liked=m=>favorites.some(x=>x.id===m.id)
 function toggle(m){
  if(liked(m))favorites.splice(favorites.findIndex(x=>x.id===m.id),1)
@@ -43,7 +61,7 @@ function details(m){
  const ready=available.some(x=>x.id===m.id)
  availability.textContent=ready?'Видео готово. Выберите озвучку в комнате.':'В комнате можно выбрать плеер Kinobox.'
  decorateButton(start,'play',ready?'Смотреть вместе':'Выбрать плеер')
- selected=m;cover.src=m.p;titleText.textContent=m.n
+ selected=m;ratings.edit();cover.src=m.p;titleText.textContent=m.n
  meta.textContent=[m.r&&'★ '+m.r,m.y,types[m.c]].filter(Boolean).join(' · ')
  glow(m,$('dialog'));updateSave();$('dialog').showModal()
 }
@@ -86,7 +104,8 @@ function cards(list){
 function note(msg){const p=document.createElement('p');p.className='empty';p.textContent=msg;grid.append(p)}
 async function render(){
  const seq=++request,q=query.value.trim().toLowerCase()
- home.classList.toggle('active',!only);saved.classList.toggle('active',only)
+ home.classList.toggle('active',journal.hidden&&!only);saved.classList.toggle('active',only)
+ if(!journal.hidden){ratings.draw();return}
  hero.style.display=only||q?'none':'flex';banner()
  shelf.hidden=!only
  heading.textContent=only?'Избранное':q?'Результаты поиска':'Популярное'
@@ -116,7 +135,7 @@ async function render(){
  if(!list.length)note(only&&!q&&shelfState.shared()?'В карточке фильма нажмите «В общие закладки».':only&&!q?'Добавьте фильм в избранное из его карточки.':'Ничего не найдено. Попробуйте оригинальное название или другой фильтр.')
 }
 query.oninput=render
-if(!room)navigate(location.hash==='#saved')
+if(!room)navigate(location.hash)
 else setup()
 function setup(){
  const film=params.get('film')
@@ -300,4 +319,3 @@ function setup(){
  }
  }
 }
-

@@ -8,6 +8,7 @@ http.createServer(async(req,res)=>{
  const {pathname:path,searchParams:q}=new URL(req.url,'http://localhost')
  const end=(code,msg='')=>{res.writeHead(code);res.end(msg)}
  try{
+ if(path==='/ratings')return await bookmarks(req,res,end,true)
  if(path==='/bookmarks')return await bookmarks(req,res,end)
  if(path.startsWith('/media/'))return await stream(req,res,path)
  if(path==='/library')return end(200,JSON.stringify(await library()))

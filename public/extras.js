@@ -1,17 +1,17 @@
 function setupShelf(uid,refresh){
- const incoming=location.hash.match(/^#list=([a-f0-9]{32})$/)?.[1]
+ const incoming=location.hash.match(/^#(?:list|ratings)=([a-f0-9]{32})$/)?.[1]
  const previous=localStorage.pairKey
  const key=incoming||previous||uid()
- if(incoming&&previous&&previous!==incoming&&JSON.parse(localStorage.getItem('pair:'+previous)||'[]').some(m=>!m.deleted)){
+ if(incoming&&previous&&previous!==incoming&&['pair:','ratings:'].some(prefix=>JSON.parse(localStorage.getItem(prefix+previous)||'[]').some(m=>!m.deleted))){
    localStorage.previousShelf=previous
  }
  localStorage.pairKey=key
- if(incoming)history.replaceState(null,'','/#saved')
+ if(incoming)history.replaceState(null,'',location.hash.startsWith('#ratings=')?'/#ratings':'/#saved')
  const storage='pair:'+key
  let common=!!incoming||localStorage.shelfMode==='pair'
  const records=new Map()
  let busy=false,pending=false,started=false
- const hint='Все, у кого есть ссылка на список, могут менять закладки.'
+ const hint='Все, у кого есть ссылка на список, могут менять закладки и оценки.'
  function merge(items){
    let changed=false
    for(const m of items){
@@ -71,7 +71,7 @@ function setupShelf(uid,refresh){
  }
  window.addEventListener('storage',e=>{if(e.key===storage&&e.newValue&&merge(JSON.parse(e.newValue)))refresh()})
  const has=m=>records.has(m.id)&&!records.get(m.id).deleted
- return {has,shared:()=>common,activate,
+ return {key,has,shared:()=>common,activate,
    movies:()=>[...records.values()].filter(x=>!x.deleted).sort((a,b)=>b.at-a.at),
    toggle(m){
      const at=Math.max(Date.now(),(records.get(m.id)?.at||0)+1)
