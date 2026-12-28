@@ -61,7 +61,7 @@ function setupShelf(refresh){
    bookmarkStatus.textContent=online?'':'Закладки сохранены в браузере'
  })
  const has=(m,slot)=>!!records.get(m.id+':'+slot)&&!records.get(m.id+':'+slot).deleted
- const owners=m=>['Он','Мария'].filter((_,slot)=>has(m,slot)).join(' и ')
+ const owners=m=>['Александр','Мария'].filter((_,slot)=>has(m,slot)).join(' и ')
  const tabs=shelf.querySelectorAll('[data-owner]')
  for(const tab of tabs)tab.onclick=()=>{
    filter=Number(tab.dataset.owner)

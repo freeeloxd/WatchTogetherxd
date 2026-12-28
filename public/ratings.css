@@ -47,13 +47,13 @@ dialog #titleText{margin:6px 0;overflow-wrap:anywhere}
 #scoreEditor{margin:16px 0 20px;display:grid;gap:7px}
 #scoreEditor>div:first-child{display:flex;justify-content:space-between;font-weight:700;margin-bottom:4px}
 #scoreEditor small{color:#ffffffa8;font-weight:400}
-#scoreEditor>div+div{--tone:var(--light);display:grid;grid-template-columns:51px repeat(10,1fr);align-items:center;gap:3px;font-size:13px;color:rgb(var(--tone))}
+#scoreEditor>div+div{--tone:var(--light);display:grid;grid-template-columns:84px repeat(10,1fr);align-items:center;gap:3px;font-size:13px;color:rgb(var(--tone))}
 #scoreEditor>div:last-child{--tone:var(--hot)}
 #scoreEditor button{font-size:13px;height:34px;padding:0;border-radius:8px;background:#ffffff0d;min-width:0}
 #scoreEditor button:hover{background:rgb(var(--tone) / .25)}
 #scoreEditor button[aria-pressed=true]{color:var(--ink);background:rgb(var(--tone))}
 @media(max-width:420px){
- #scoreEditor>div+div{grid-template-columns:50px repeat(5,1fr)}
+ #scoreEditor>div+div{grid-template-columns:84px repeat(5,1fr)}
  #scoreEditor button:nth-child(6){grid-column:2}
  .journalTop{gap:6px}
  #addScore{padding:0 8px;font-size:12px;flex:auto}
@@ -69,3 +69,5 @@ html body dialog .bookmarkRow #pairSave[aria-pressed=true]{background:rgb(var(--
 #bookmarkStatus:not(:empty){display:block;margin-top:8px}
 #grid .card .owners{color:var(--mint);font-weight:600}
 #importFavorites:not([hidden]){display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:100%;padding:14px;border:var(--rim);border-radius:16px}
+
+@media(max-width:380px){dialog .bookmarkRow :is(#save,#pairSave){font-size:13px;padding:0 4px;gap:4px}}

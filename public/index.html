@@ -16,7 +16,7 @@ try {
 }
 </style><link rel="stylesheet" href="/extras.css"><link rel="stylesheet" href="/cinema.css"><link rel="stylesheet" href="/letter.css">
 <link rel="stylesheet" href="/kinetic.css">
-<link rel="stylesheet" href="/ratings.css?v=shared2">
+<link rel="stylesheet" href="/ratings.css?v=shared3">
 <script defer src="/kinetic.js"></script>
 <div id="kinetic-background" aria-hidden="true"></div>
 <header><a href="/" class="logo" aria-label="Название не придумал"><span aria-hidden="true">💩</span><strong>Название не придумал</strong></a><nav><button id="home">Главная</button><button id="saved">Избранное</button><button id="rated">Оценки</button></nav><label id="searchBox"><i data-i="search"></i><input id="query" placeholder="Поиск фильмов и сериалов" type="search"></label><button class="mint" id="create"><i data-i="plus"></i>Создать комнату</button>
@@ -54,8 +54,8 @@ try {
 }
 </script>
 <main id="catalog"><section id="hero"></section><div class="row"><h2 id="heading">Популярное</h2><div id="filters"></div></div><section id="shelf" hidden>
-<button data-owner="-1" aria-pressed="true">Все закладки</button><button data-owner="0" aria-pressed="false">Он</button><button data-owner="1" aria-pressed="false">Мария</button>
-<div id="importFavorites" hidden>Чьи старые закладки на этом устройстве? <button>Он</button> <button>Мария</button></div>
+<button data-owner="-1" aria-pressed="true">Все закладки</button><button data-owner="0" aria-pressed="false">Александр</button><button data-owner="1" aria-pressed="false">Мария</button>
+<div id="importFavorites" hidden>Чьи старые закладки на этом устройстве? <button>Александр</button> <button>Мария</button></div>
 <small id="listInfo"></small></section><div id="grid"></div></main>
 <main id="journal" hidden>
  <div class="journalTop">
@@ -85,7 +85,7 @@ try {
 <script src="/letter.js"></script>
 <dialog><button id="closeDialog">×</button><img id="cover"><h2 id="titleText"></h2><p id="meta"></p><p id="availability"></p><section id="scoreEditor"><div>Наши оценки <small>из 10</small></div></section><p id="scoreHelp">Нажмите ещё раз, чтобы снять оценку.</p><button id="start" class="mint">Создать комнату</button><div class="bookmarkRow" role="group" aria-label="Закладки"><button id="save"></button><button id="pairSave"></button></div><small id="bookmarkStatus"></small></dialog>
 <dialog id="profileBox"><form id="profileForm"><h2>Мой профиль</h2><input id="nickname" aria-label="Имя" maxlength="20" required placeholder="Как вас называть?"><div id="avatars"></div><button class="mint">Сохранить</button></form></dialog>
-<script src="/people.js?v=position1"></script><script src="/data.js"></script><script src="/controls.js"></script><script src="/kinobox.js?v=position1"></script><script src="/rutube.js?v=position1"></script><script src="/extras.js?v=shared2"></script><script src="/ratings.js?v=shared2"></script><script src="/app.js?v=shared2"></script>
+<script src="/people.js?v=position1"></script><script src="/data.js"></script><script src="/controls.js"></script><script src="/kinobox.js?v=position1"></script><script src="/rutube.js?v=position1"></script><script src="/extras.js?v=shared3"></script><script src="/ratings.js?v=shared3"></script><script src="/app.js?v=shared3"></script>
 <script>
 document.getElementById('toggleChat').addEventListener('click',function(){
   const wide=document.getElementById('watch').classList.toggle('wide')

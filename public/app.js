@@ -48,7 +48,7 @@ function updateSave(){
  if(!selected)return
  ;[save,pairSave].forEach((button,slot)=>{
    const active=shelfState.has(selected,slot)
-   const name=slot?'Мария':'Он'
+   const name=slot?'Мария':'Александр'
    decorateButton(button,active?'yes':'save',name)
    button.setAttribute('aria-pressed',active)
    button.title=(active?'Убрать из закладок':'Добавить в закладки')+' · '+name

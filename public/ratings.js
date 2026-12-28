@@ -1,5 +1,5 @@
 function setupRatings(openFilm,current){
- const labels=['Он','Мария']
+ const labels=['Александр','Мария']
  const hint='Обе оценки видны всем посетителям сайта.'
  const status=document.getElementById('scoreStatus')
  const summary=document.getElementById('summary')
@@ -54,7 +54,7 @@ function setupRatings(openFilm,current){
      if(!norm(m.n).includes(q))continue
      const card=document.createElement('button')
      card.className='review'
-     card.innerHTML='<img loading="lazy" alt=""><span><small></small><strong></strong><span class="votes"><span>Он <b></b></span><span>Мария <b></b></span></span><span class="average"></span></span>'
+     card.innerHTML='<img loading="lazy" alt=""><span><small></small><strong></strong><span class="votes"><span>Александр <b></b></span><span>Мария <b></b></span></span><span class="average"></span></span>'
      card.querySelector('img').src=m.p
      card.querySelector('small').textContent=[m.y,types[m.c]].filter(Boolean).join(' · ')
      card.querySelector('strong').textContent=m.n
