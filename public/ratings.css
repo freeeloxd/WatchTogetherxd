@@ -21,8 +21,8 @@ header #query{min-width:0;width:100%}
 .journalTop>div{margin-right:auto}
 #journal h1{font-size:clamp(30px,4vw,48px);letter-spacing:-.04em;margin:0}
 #summary{margin:8px 0;color:#ffffffba;font-size:15px;line-height:1.55}
-#copyScores,#addScore{height:44px;border-radius:14px;padding:0 16px;font-size:14px}
-#copyScores{border:var(--rim);background:var(--glass)}
+#addScore{height:44px;border-radius:14px;padding:0 16px;font-size:14px}
+
 #scoreStatus{display:block;color:#ffffffa8;margin:10px 0 26px;line-height:1.45}
 #reviews{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:18px}
 .review,.journalEmpty{background:radial-gradient(ellipse at top right,rgb(var(--light) / .12),transparent 80%),var(--glass);border:var(--rim);border-radius:22px}
@@ -56,8 +56,16 @@ dialog #titleText{margin:6px 0;overflow-wrap:anywhere}
  #scoreEditor>div+div{grid-template-columns:50px repeat(5,1fr)}
  #scoreEditor button:nth-child(6){grid-column:2}
  .journalTop{gap:6px}
- #copyScores,#addScore{padding:0 8px;font-size:12px;flex:auto}
+ #addScore{padding:0 8px;font-size:12px;flex:auto}
  .review{gap:10px;padding:10px}
  .votes span{padding:5px;gap:5px}
 }
 #scoreHelp{font-size:12px;color:#ffffffa8;margin:-10px 0 16px}
+
+.bookmarkRow{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+dialog .bookmarkRow :is(#save,#pairSave){margin:0;color:white;gap:7px;min-width:0}
+html body dialog .bookmarkRow :is(#save,#pairSave)[aria-pressed=true]{background:rgb(var(--light) / .22);border:1px solid rgb(var(--light) / .65)}
+html body dialog .bookmarkRow #pairSave[aria-pressed=true]{background:rgb(var(--hot) / .22);border-color:rgb(var(--hot) / .65)}
+#bookmarkStatus:not(:empty){display:block;margin-top:8px}
+#grid .card .owners{color:var(--mint);font-weight:600}
+#importFavorites:not([hidden]){display:flex;align-items:center;gap:8px;flex-wrap:wrap;width:100%;padding:14px;border:var(--rim);border-radius:16px}

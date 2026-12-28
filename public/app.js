@@ -18,14 +18,14 @@ function decorateButton(b,key,label){
 }
 for(const [b,key] of [[rated,'star'],[home,'house'],[saved,'save'],[invite,'link'],[kbOpen,'play'],[start,'play']])decorateButton(b,key,b.textContent)
 decorateButton($('#chat .mint'),'send')
-const types=['Фильмы','Сериалы','Аниме','Мультфильмы'],favorites=JSON.parse(localStorage.favorites||'[]')
+const types=['Фильмы','Сериалы','Аниме','Мультфильмы']
 const uid=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')
 function createRoom(m){location.href='/?room='+uid()+'&film='+(m?.id||'')+'&title='+encodeURIComponent(m?.n||'Комната для двоих')}
 create.onclick=()=>createRoom()
 const params=new URLSearchParams(location.search),room=params.get('room')
 let only=false,category=-1,selected,slide=0,request=0
-const shelfState=setupShelf(uid,()=>{if(only)render();if(selected)updateSave()})
-const ratings=setupRatings(shelfState.key,details,()=>selected)
+const shelfState=setupShelf(()=>{if(only)render();else if(!room&&journal.hidden)banner();if(selected)updateSave()})
+const ratings=setupRatings(details,()=>selected)
 function navigate(hash){
  if(room){location.href='/'+hash;return}
  if(location.hash!==hash)history.pushState(null,'','/'+hash)
@@ -37,27 +37,26 @@ function navigate(hash){
  query.placeholder=journal.hidden?'Поиск фильмов и сериалов':'Поиск по оценкам'
  render()
  if(!journal.hidden)ratings.sync()
+ if(only)shelfState.sync()
 }
 home.onclick=()=>navigate('')
 saved.onclick=()=>navigate('#saved')
 rated.onclick=()=>navigate('#ratings')
 addScore.onclick=()=>{navigate('');query.focus()}
-if(!room)window.addEventListener('popstate',()=>{
- if(/^#(?:list|ratings)=[a-f0-9]{32}$/.test(location.hash))location.reload()
- else navigate(location.hash)
-})
-const liked=m=>favorites.some(x=>x.id===m.id)
-function toggle(m){
- if(liked(m))favorites.splice(favorites.findIndex(x=>x.id===m.id),1)
- else favorites.push(m)
- localStorage.favorites=JSON.stringify(favorites);render();updateSave()
+if(!room)window.addEventListener('popstate',()=>navigate(location.hash))
+function updateSave(){
+ if(!selected)return
+ ;[save,pairSave].forEach((button,slot)=>{
+   const active=shelfState.has(selected,slot)
+   const name=slot?'Мария':'Он'
+   decorateButton(button,active?'yes':'save',name)
+   button.setAttribute('aria-pressed',active)
+   button.title=(active?'Убрать из закладок':'Добавить в закладки')+' · '+name
+ })
 }
-function updateSave(){if(!selected)return;decorateButton(pairSave,'pair',shelfState.has(selected)?'Убрать из общих':'В общие закладки')
- decorateButton(save,liked(selected)?'yes':'save',liked(selected)?'Убрать из избранного':'В избранное')}
 let available=[]
 fetch('/library').then(r=>r.json()).then(data=>{available=data;if(!room)render()}).catch(()=>{})
 function details(m){
- shelfState.activate()
  const ready=available.some(x=>x.id===m.id)
  availability.textContent=ready?'Видео готово. Выберите озвучку в комнате.':'В комнате можно выбрать плеер Kinobox.'
  decorateButton(start,'play',ready?'Смотреть вместе':'Выбрать плеер')
@@ -65,8 +64,8 @@ function details(m){
  meta.textContent=[m.r&&'★ '+m.r,m.y,types[m.c]].filter(Boolean).join(' · ')
  glow(m,$('dialog'));updateSave();$('dialog').showModal()
 }
-pairSave.onclick=()=>shelfState.toggle(selected)
-save.onclick=()=>toggle(selected)
+pairSave.onclick=()=>shelfState.toggle(selected,1)
+save.onclick=()=>shelfState.toggle(selected,0)
 closeDialog.onclick=()=>$('dialog').close()
 start.onclick=()=>createRoom(selected)
 const features=[
@@ -78,7 +77,7 @@ function banner(){
  if(!only)glow(m,document.documentElement)
  hero.style.setProperty('--pic','url(/'+(slide?m.id:'hero')+'.jpg)')
  hero.style.setProperty('--flip',slide?1:-1)
- hero.innerHTML='<div class="eyebrow">ВЫБОР ВЕЧЕРА</div><h1>'+m.n+'</h1><div class="info"><b>★ '+m.r+'</b> · '+m.y+' · '+genre+' · '+time+'</div><p>'+desc+'</p><div class="actions"><button class="mint">'+icon('play')+'Смотреть вместе</button><button class="square" aria-label="Избранное">'+icon(liked(m)?'yes':'save')+'</button></div><div class="dots">'+features.map((_,i)=>'<button aria-label="Слайд '+(i+1)+'" class="'+(i===slide?'active':'')+'"></button>').join('')+'</div><div class="arrows"><button aria-label="Назад">'+icon('left')+'</button><button aria-label="Далее">'+icon('right')+'</button></div>'
+ hero.innerHTML='<div class="eyebrow">ВЫБОР ВЕЧЕРА</div><h1>'+m.n+'</h1><div class="info"><b>★ '+m.r+'</b> · '+m.y+' · '+genre+' · '+time+'</div><p>'+desc+'</p><div class="actions"><button class="mint">'+icon('play')+'Смотреть вместе</button><button class="square" aria-label="Избранное">'+icon(shelfState.owners(m)?'yes':'save')+'</button></div><div class="dots">'+features.map((_,i)=>'<button aria-label="Слайд '+(i+1)+'" class="'+(i===slide?'active':'')+'"></button>').join('')+'</div><div class="arrows"><button aria-label="Назад">'+icon('left')+'</button><button aria-label="Далее">'+icon('right')+'</button></div>'
  document.querySelectorAll('.dots button').forEach((button,i)=>{
    const movie=titles[features[i][0]]
    button.title=movie.n
@@ -87,7 +86,7 @@ function banner(){
    button.style.backgroundImage='url('+movie.p+')'
  })
  $('.actions .mint').onclick=()=>details(m)
- $('.square').onclick=()=>toggle(m)
+ $('.square').onclick=()=>details(m)
  document.querySelectorAll('.dots button,.arrows button').forEach((el,i)=>el.onclick=()=>{slide=i<3?i:(slide+(i===3?2:1))%3;banner()})
 }
 function cards(list){
@@ -97,6 +96,12 @@ function cards(list){
  el.className='card';img.src=m.p;img.loading='lazy';small.textContent=[m.y,types[m.c]].filter(Boolean).join(' · ')
  if(available.some(x=>x.id===m.id))small.textContent+=' · ▶ В наличии'
  el.append(img,m.n,small)
+ if(only){
+   const badge=document.createElement('small')
+   badge.className='owners'
+   badge.textContent='♥  '+shelfState.owners(m)
+   el.append(badge)
+ }
  if(m.r){const rating=document.createElement('span');rating.textContent='★ '+m.r;el.append(rating)}
  el.onclick=()=>details(m);grid.append(el)
  }
@@ -116,7 +121,7 @@ async function render(){
  })
  const fits=m=>category<0||m.c===category
  const norm=s=>s.toLowerCase().replaceAll('ё','е')
- const list=(only?(shelfState.shared()?shelfState.movies():favorites):q?titles:titles.slice(1)).filter(m=>fits(m)&&norm(m.n).includes(norm(q)))
+ const list=(only?shelfState.movies():q?titles:titles.slice(1)).filter(m=>fits(m)&&norm(m.n).includes(norm(q)))
  cards(list)
  if(q.length>=2&&!only){
  note('Ищем в Cinemeta…')
@@ -132,7 +137,7 @@ async function render(){
  cards(list)
  }catch{if(seq===request){cards(list);note('Внешний поиск недоступен. Показаны совпадения из подборки.')}return}
  }
- if(!list.length)note(only&&!q&&shelfState.shared()?'В карточке фильма нажмите «В общие закладки».':only&&!q?'Добавьте фильм в избранное из его карточки.':'Ничего не найдено. Попробуйте оригинальное название или другой фильтр.')
+ if(!list.length)note(only&&!q?'Добавьте фильм в избранное из его карточки.':'Ничего не найдено. Попробуйте оригинальное название или другой фильтр.')
 }
 query.oninput=render
 if(!room)navigate(location.hash)

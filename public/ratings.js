@@ -1,55 +1,22 @@
-function setupRatings(key,openFilm,current){
- const storage='ratings:'+key, records=new Map()
+function setupRatings(openFilm,current){
  const labels=['Он','Мария']
- const hint='По ссылке можно менять обе оценки и общие закладки.'
+ const hint='Обе оценки видны всем посетителям сайта.'
  const status=document.getElementById('scoreStatus')
  const summary=document.getElementById('summary')
  const panel=document.getElementById('scoreEditor')
  const dialog=panel.closest('dialog')
  const buttons=[]
- let busy=false,pending=false
- function merge(items){
-   let changed=false
-   for(const item of items){
-     const id=item.id+':'+item.slot,old=records.get(id)
-     if(!old||item.at>old.at||(item.at===old.at&&item.deleted&&!old.deleted)){
-       records.set(id,item)
-       changed=true
-     }
-   }
-   return changed
- }
- merge(JSON.parse(localStorage.getItem(storage)||'[]'))
- function refresh(){
-   localStorage.setItem(storage,JSON.stringify([...records.values()]))
+ const {records,change,sync}=siteCollection('ratings',()=>{
    if(!journal.hidden)draw()
    if(dialog.open)edit()
- }
- async function sync(){
-   if(busy){pending=true;return}
-   busy=true
-   try{
-     const response=await fetch('/ratings',{method:'POST',headers:{'Content-Type':'application/json'},
-       body:JSON.stringify({key,items:[...records.values()]})})
-     if(!response.ok)throw Error()
-     if(merge(await response.json()))refresh()
-     status.textContent=hint
-     panel.querySelector('small').textContent='из 10'
-   }catch{
-     status.textContent='Оценки сохранены в этом браузере. Повторяем подключение…'
-     panel.querySelector('small').textContent='Сохранено в браузере'
-   }finally{busy=false;if(pending){pending=false;sync()}}
- }
- window.addEventListener('storage',e=>{
-   if(e.key===storage&&e.newValue&&merge(JSON.parse(e.newValue)))refresh()
+ },online=>{
+   status.textContent=online?hint:'Оценки на устройстве. Повторяем подключение…'
+   panel.querySelector('small').textContent=online?'из 10':'Сохранено в браузере'
  })
- setInterval(()=>{if(!document.hidden&&(!journal.hidden||dialog.open))sync()},5000)
  function rate(slot,score){
    const {id,n,p,y,c,r}=current(),k=id+':'+slot,prev=records.get(k)
    const at=Math.max(Date.now(),(prev?.at||0)+1)
-   records.set(k,prev?.score===score?{id,slot,at,deleted:true}:{id,n,p,y,c,r,at,slot,score})
-   refresh()
-   sync()
+   change([prev?.score===score?{id,slot,at,deleted:true}:{id,n,p,y,c,r,at,slot,score}])
  }
  labels.forEach((name,slot)=>{
    const row=document.createElement('div')
@@ -112,13 +79,5 @@ function setupRatings(key,openFilm,current){
    }
  }
  status.textContent=hint
- copyScores.onclick=async()=>{
-   const url=location.origin+'/#ratings='+key
-   try{
-     await navigator.clipboard.writeText(url)
-     copyScores.textContent='Скопировано'
-     setTimeout(()=>copyScores.textContent='Ссылка для двоих',2000)
-   }catch{prompt('Ссылка на оценки и общие закладки',url)}
- }
  return {draw,edit,sync}
 }

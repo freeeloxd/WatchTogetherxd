@@ -1,83 +1,97 @@
-function setupShelf(uid,refresh){
- const incoming=location.hash.match(/^#(?:list|ratings)=([a-f0-9]{32})$/)?.[1]
- const previous=localStorage.pairKey
- const key=incoming||previous||uid()
- if(incoming&&previous&&previous!==incoming&&['pair:','ratings:'].some(prefix=>JSON.parse(localStorage.getItem(prefix+previous)||'[]').some(m=>!m.deleted))){
-   localStorage.previousShelf=previous
- }
- localStorage.pairKey=key
- if(incoming)history.replaceState(null,'',location.hash.startsWith('#ratings=')?'/#ratings':'/#saved')
- const storage='pair:'+key
- let common=!!incoming||localStorage.shelfMode==='pair'
+// Keep a local replica so either device can restore state after a server restart.
+function siteCollection(path,onChange,onStatus){
+ const storage='site:'+path
  const records=new Map()
- let busy=false,pending=false,started=false
- const hint='Все, у кого есть ссылка на список, могут менять закладки и оценки.'
+ const read=k=>JSON.parse(localStorage.getItem(k)||'[]')
+ let busy=false,pending=false
  function merge(items){
    let changed=false
-   for(const m of items){
-     const old=records.get(m.id)
-     if(!old||old.at<m.at||(old.at===m.at&&m.deleted&&!old.deleted)){
-       records.set(m.id,m);changed=true
+   for(const item of items){
+     const key=item.id+':'+item.slot,old=records.get(key)
+     if(!old||item.at>old.at||(item.at===old.at&&item.deleted&&!old.deleted)){
+       records.set(key,item)
+       changed=true
      }
    }
    return changed
  }
- merge(JSON.parse(localStorage.getItem(storage)||'[]'))
  function persist(){
    localStorage.setItem(storage,JSON.stringify([...records.values()]))
-   refresh()
+ }
+ merge(read(storage))
+ if(!localStorage.getItem(storage)&&localStorage.pairKey){
+   const ratings=path==='ratings'
+   const legacy=read((ratings?'ratings:':'pair:')+localStorage.pairKey)
+   // The old shared shelf had no owner. Give both viewers their own copy.
+   merge(ratings?legacy:legacy.filter(m=>!m.deleted).flatMap(m=>[0,1].map(slot=>({...m,slot}))))
+   persist()
  }
  async function sync(){
    if(busy){pending=true;return}
    busy=true
    try{
-     const response=await fetch('/bookmarks',{method:'POST',headers:{'Content-Type':'application/json'},
-       body:JSON.stringify({key,items:[...records.values()]})})
+     const response=await fetch('/'+path,{method:'POST',headers:{'Content-Type':'application/json'},
+       body:JSON.stringify({scope:'site',items:[...records.values()]}),signal:AbortSignal.timeout(20000)})
      if(!response.ok)throw Error()
-     if(merge(await response.json()))persist()
-     listInfo.textContent=hint
-   }catch{listInfo.textContent='Список сохранён в браузере. Повторяем подключение…'}
+     if(merge(await response.json())){persist();onChange()}
+     onStatus(true)
+   }catch{onStatus(false)}
    finally{busy=false;if(pending){pending=false;sync()}}
  }
- function activate(){
-   if(started)return
-   started=true
+ function change(items){
+   merge(items)
+   persist()
+   onChange()
    sync()
-   setInterval(()=>{if(!document.hidden&&(!shelf.hidden&&common||pairSave.closest('dialog').open))sync()},4000)
-   window.addEventListener('focus',sync)
  }
- function mode(value){
-   common=value
-   localStorage.shelfMode=value?'pair':'personal'
-   personal.setAttribute('aria-pressed',String(!value))
-   shared.setAttribute('aria-pressed',String(value))
-   shareList.hidden=listInfo.hidden=!value
-   if(value)activate()
+ window.addEventListener('storage',e=>{
+   if(e.key===storage&&e.newValue&&merge(JSON.parse(e.newValue))){persist();onChange()}
+ })
+ window.addEventListener('online',sync)
+ window.addEventListener('focus',sync)
+ setInterval(()=>{if(!document.hidden&&(!journal.hidden||!shelf.hidden||save.closest('dialog').open))sync()},5000)
+ queueMicrotask(sync)
+ return {records,change,sync}
+}
+
+function setupShelf(refresh){
+ let filter=-1
+ const {records,change,sync}=siteCollection('bookmarks',refresh,online=>{
+   listInfo.textContent=online?'Закладки видны всем посетителям сайта.':'Закладки на устройстве. Повторяем подключение…'
+   bookmarkStatus.textContent=online?'':'Закладки сохранены в браузере'
+ })
+ const has=(m,slot)=>!!records.get(m.id+':'+slot)&&!records.get(m.id+':'+slot).deleted
+ const owners=m=>['Он','Мария'].filter((_,slot)=>has(m,slot)).join(' и ')
+ const tabs=shelf.querySelectorAll('[data-owner]')
+ for(const tab of tabs)tab.onclick=()=>{
+   filter=Number(tab.dataset.owner)
+   for(const button of tabs)button.setAttribute('aria-pressed',button===tab)
+   refresh()
  }
- if(localStorage.previousShelf&&localStorage.previousShelf!==key){
-   const back=document.createElement('button')
-   back.textContent='Предыдущий список'
-   back.onclick=()=>{location.hash='list='+localStorage.previousShelf;location.reload()}
-   shelf.append(back)
+ const old=JSON.parse(localStorage.favorites||'[]')
+ if(old.length&&!localStorage.favoritesImported){
+   importFavorites.hidden=false
+   importFavorites.querySelectorAll('button').forEach((button,slot)=>{
+     button.onclick=()=>{
+       change(old.map(({id,n,p,y,c,r})=>({id,n,p,y,c,r,slot,at:1})))
+       localStorage.favoritesImported='yes'
+       importFavorites.hidden=true
+     }
+   })
  }
- mode(common)
- personal.onclick=()=>{mode(false);refresh()}
- shared.onclick=()=>{mode(true);sync();refresh()}
- shareList.onclick=async()=>{
-   const link=location.origin+'/#list='+key
-   try{await navigator.clipboard.writeText(link);shareList.textContent='Ссылка скопирована'
-     setTimeout(()=>shareList.textContent='Скопировать ссылку на список',2200)
-   }catch{prompt('Ссылка на общие закладки',link)}
+ function movies(){
+   const films=new Map()
+   for(const item of [...records.values()].sort((a,b)=>b.at-a.at)){
+     if(!item.deleted&&(filter===-1||item.slot===filter)&&!films.has(item.id))films.set(item.id,item)
+   }
+   return [...films.values()]
  }
- window.addEventListener('storage',e=>{if(e.key===storage&&e.newValue&&merge(JSON.parse(e.newValue)))refresh()})
- const has=m=>records.has(m.id)&&!records.get(m.id).deleted
- return {key,has,shared:()=>common,activate,
-   movies:()=>[...records.values()].filter(x=>!x.deleted).sort((a,b)=>b.at-a.at),
-   toggle(m){
-     const at=Math.max(Date.now(),(records.get(m.id)?.at||0)+1)
-     records.set(m.id,has(m)?{id:m.id,deleted:true,at}:{...m,at})
-     mode(true);persist();sync()
-   }}
+ function toggle({id,n,p,y,c,r},slot){
+   const prev=records.get(id+':'+slot)
+   const at=Math.max(Date.now(),(prev?.at||0)+1)
+   change([prev&&!prev.deleted?{id,slot,at,deleted:true}:{id,n,p,y,c,r,slot,at}])
+ }
+ return {has,owners,movies,toggle,sync}
 }
 
 function setupConversation(user,post){
