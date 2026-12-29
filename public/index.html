@@ -4,6 +4,8 @@ try {
   if (localStorage.getItem('wt.snow') === 'off') document.documentElement.dataset.snow = 'off'
 } catch {}
 </script>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Niconne:wght@400&amp;display=swap&amp;text=Maria">
 <link rel="stylesheet" href="/style.css">
 <style>
 #roomTitle{flex:1 1 200px}
@@ -14,7 +16,7 @@ try {
  #watch #toggleChat{height:38px;font-size:12px;padding:0 8px}
  #watch #toggleChat svg{width:16px}
 }
-</style><link rel="stylesheet" href="/extras.css"><link rel="stylesheet" href="/cinema.css?v=colors1"><link rel="stylesheet" href="/letter.css?v=maria5">
+</style><link rel="stylesheet" href="/extras.css"><link rel="stylesheet" href="/cinema.css?v=colors1"><link rel="stylesheet" href="/letter.css?v=niconne1">
 <link rel="stylesheet" href="/kinetic.css">
 <link rel="stylesheet" href="/ratings.css?v=halves1">
 <script defer src="/kinetic.js"></script>
@@ -75,19 +77,7 @@ try {
 <form id="chat"><div id="emojiMenu" hidden></div><button id="smiley" type="button" aria-expanded="false" aria-label="Смайлики">☺</button><input id="message" maxlength="500" placeholder="Сообщение…" required><button class="mint" aria-label="Отправить">➤</button></form></aside></div></article></main>
 <footer>
   <div id="dedication">
-    <button id="forMaria" aria-label="Maria" aria-pressed="false"><svg class="mariaType" viewBox="0 0 258 88" aria-hidden="true" fill="url(#mariaInk)">
-        <defs>
-          <linearGradient id="mariaInk" gradientUnits="userSpaceOnUse" x1="0" x2="246" y1="12" y2="75">
-            <stop stop-color="var(--penStart)"/><stop offset=".48" stop-color="var(--penMiddle)"/><stop offset="1" stop-color="var(--penEnd)"/>
-          </linearGradient>
-          <path id="mariaA" fill-rule="evenodd" d="M4 42C4 33 14 29 24 29C37 29 42 35 42 46V66Q42 74 49 69L50 71C44 79 32 78 31 69C24 79 2 80 2 65C2 53 18 54 31 48V43C31 34 27 32 22 32C15 32 13 35 15 39C20 51 4 51 4 42ZM31 51C21 55 14 55 14 64C14 75 25 75 31 66Z"/>
-        </defs>
-        <path d="M2 75V73Q12 72 12 61V21Q12 14 3 14V12H26L47 58L66 12H88V14Q79 14 79 22V65Q79 73 88 73V75H56V73Q66 73 66 65V21L43 76H40L15 21V61Q15 72 26 73V75Z"/>
-        <use href="#mariaA" x="89"/>
-        <path d="M139 75V73Q146 73 146 66V41Q146 35 139 35V33L157 29V42C161 32 166 29 172 29C183 29 183 45 173 44C166 43 171 35 166 36Q160 38 157 49V66Q157 73 166 73V75Z"/>
-        <path d="M180 75V73Q187 73 187 66V41Q187 35 181 35V33L198 29V66Q198 73 205 73V75ZM192 5Q194 14 202 16Q194 18 192 27Q190 18 182 16Q190 14 192 5Z"/>
-        <use href="#mariaA" x="206"/>
-      </svg></button>
+    <button id="forMaria" aria-label="Maria" aria-pressed="false"><span class="mariaType" lang="en">Maria</span></button>
     <svg id="mariaHeart" viewBox="0 0 360 290" aria-hidden="true">
       <defs><path id="petal" d="M0 5C-2 3-6 0-6-2.6C-6-6-2-7 0-4C2-7 6-6 6-2.6C6 0 2 3 0 5Z"/></defs>
       <g></g>

@@ -16,7 +16,10 @@ html[data-theme=graphite] #dedication{
  color:var(--spark);transition:box-shadow .3s,background-color .3s
 }
 #forMaria .mariaType{
- width:clamp(111px,10vw,128px);height:auto;
+ font:400 clamp(34px,3vw,39px)/1.12 "Niconne","Snell Roundhand",cursive;
+ margin:0;padding:0 .09em;letter-spacing:normal;
+ background:linear-gradient(110deg,var(--penStart),var(--penMiddle) 48%,var(--penEnd));
+ -webkit-background-clip:text;background-clip:text;color:transparent;
  filter:drop-shadow(0 0 6px rgb(var(--halo) / .32))
 }
 #forMaria::before,#forMaria::after{content:"✦";font:12px Georgia,serif;color:var(--spark)}
