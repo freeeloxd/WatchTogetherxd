@@ -1,8 +1,13 @@
 header{gap:clamp(12px,1.15vw,20px)}
 header #searchBox{min-width:0}
 header #query{min-width:0;width:100%}
-@media(min-width:1161px) and (max-width:1399px), (max-width:760px){
- header .logo strong{display:none}
+@media(max-width:420px){
+ header .logo{gap:3px}
+ header .logo strong{font-size:13px;letter-spacing:0}
+}
+@media(max-width:360px){
+ header .logo{flex-direction:column;gap:2px}
+ header .logo strong{font-size:11px}
 }
 @media(max-width:760px){
  body header,body:has(#watch:not([hidden])) header{

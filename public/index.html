@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Название не придумал — совместный просмотр</title><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Ctext%20y%3D%2285%22%20font-size%3D%2285%22%3E%F0%9F%92%A9%3C/text%3E%3C/svg%3E"><script>
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>マリア — совместный просмотр</title><link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Ctext%20y%3D%2285%22%20font-size%3D%2285%22%3E%F0%9F%92%A9%3C/text%3E%3C/svg%3E"><script>
 try {
   if (localStorage.getItem('wt.theme') === 'graphite') document.documentElement.dataset.theme = 'graphite'
   if (localStorage.getItem('wt.snow') === 'off') document.documentElement.dataset.snow = 'off'
@@ -16,12 +16,32 @@ try {
  #watch #toggleChat{height:38px;font-size:12px;padding:0 8px}
  #watch #toggleChat svg{width:16px}
 }
-</style><link rel="stylesheet" href="/extras.css"><link rel="stylesheet" href="/cinema.css?v=colors1"><link rel="stylesheet" href="/letter.css?v=niconne1">
+</style><link rel="stylesheet" href="/extras.css"><link rel="stylesheet" href="/cinema.css?v=tree1"><link rel="stylesheet" href="/letter.css?v=niconne1">
 <link rel="stylesheet" href="/kinetic.css">
-<link rel="stylesheet" href="/ratings.css?v=halves1">
+<link rel="stylesheet" href="/ratings.css?v=tree1">
 <script defer src="/kinetic.js"></script>
 <div id="kinetic-background" aria-hidden="true"></div>
-<header><a href="/" class="logo" aria-label="Название не придумал"><span aria-hidden="true">💩</span><strong>Название не придумал</strong></a><nav><button id="home">Главная</button><button id="saved">Избранное</button><button id="rated">Оценки</button></nav><label id="searchBox"><i data-i="search"></i><input id="query" placeholder="Поиск фильмов и сериалов" type="search"></label><button class="mint" id="create"><i data-i="plus"></i>Создать комнату</button>
+<header><a href="/" class="logo" aria-label="マリア"><span aria-hidden="true"><em>💩</em>
+  <svg class="jacaranda" viewBox="0 0 80 80" fill="none">
+    <defs>
+      <linearGradient id="clay"><stop stop-color="#aa4737"/><stop offset=".35" stop-color="#ffab70"/><stop offset="1" stop-color="#b74d3e"/></linearGradient>
+      <linearGradient id="lilac" x2="0" y2="1"><stop stop-color="#cc94ff"/><stop offset=".56" stop-color="#8f50e5"/><stop offset="1" stop-color="#5423a3"/></linearGradient>
+      <g id="bloom">
+        <path d="M-15 2Q-18-5-10-6Q-8-13 0-10Q8-13 10-6Q18-5 15 3Q13 8 7 7Q3 12-4 8Q-12 11-15 2Z" fill="url(#lilac)" stroke="#542494" stroke-width="1.5"/>
+        <path d="M-10-2l3-1M-4-6h3M5-5l2 1M9 1h1M-3 3h1" stroke="#f8caff" stroke-width="3.6" stroke-linecap="round"/>
+      </g>
+    </defs>
+    <ellipse cx="40" cy="73" rx="18" ry="3" fill="#331855" opacity=".22"/>
+    <path d="M38 57C49 40 29 44 38 22M40 47Q47 37 60 33M38 43Q24 42 17 30M44 41L50 21" stroke="#61312e" stroke-width="5" stroke-linecap="round"/>
+    <path d="M39 54Q46 45 37 38" stroke="#ce8155" stroke-width="2"/>
+    <path d="M8 34Q7 46 25 41Q17 31 8 34M54 38Q69 46 73 32Q63 30 54 38" fill="#14735d"/>
+    <use href="#bloom" x="30" y="21"/><use href="#bloom" x="55" y="21"/>
+    <use href="#bloom" x="20" y="30"/><use href="#bloom" x="59" y="30"/>
+    <use href="#bloom" x="40" y="16"/><use href="#bloom" x="39" y="27"/>
+    <path d="M26 56H54L50 71Q40 75 30 71Z" fill="url(#clay)" stroke="#803936" stroke-width="2"/>
+    <rect x="23" y="52" width="34" height="7" rx="3" fill="#f99762" stroke="#813932" stroke-width="2"/>
+    <path d="M27 54H44" stroke="#ffdda3" stroke-width="2" stroke-linecap="round"/>
+  </svg></span><strong lang="ja">マリア</strong></a><nav><button id="home">Главная</button><button id="saved">Избранное</button><button id="rated">Оценки</button></nav><label id="searchBox"><i data-i="search"></i><input id="query" placeholder="Поиск фильмов и сериалов" type="search"></label><button class="mint" id="create"><i data-i="plus"></i>Создать комнату</button>
 <div id="appearance" role="group" aria-label="Оформление">
   <button id="snow" aria-label="Снегопад" title="Снегопад" aria-pressed="true">
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -73,7 +93,7 @@ try {
 <button id="centerPlay" aria-label="Воспроизвести">▶</button>
 <div id="bar"><input id="timeline" aria-label="Позиция" type="range" min="0" max="1" step="0.1" value="0">
 <div id="buttons"><button id="pauseBtn" aria-label="Пуск или пауза">▶</button><button id="backBtn" title="Назад на 10 секунд">−10</button><button id="nextBtn" title="Вперёд на 10 секунд">+10</button><output id="clockText">0:00 / 0:00</output><button id="muteBtn" title="Звук">Звук</button><input id="volume" aria-label="Громкость" type="range" min="0" max="1" step=".01" value="1"><button id="expandBtn" title="На весь экран">⛶</button></div></div></div>
-<div id="syncRow"><small id="drift" role="status">Подключение…</small></div><details id="other" hidden><summary>Свой плеер и файлы</summary><div id="versions"><strong>Название не придумал</strong><select id="voices" aria-label="Озвучка"></select></div><p id="status"></p><form id="source"><input type="url" required placeholder="Прямая ссылка на MP4 или WebM"><button class="mint">Подключить</button></form><p>Или откройте одинаковый файл на обоих устройствах</p><input type="file" id="file" accept="video/*"></details></section><div id="sidebar"><div id="presence"><div id="people"></div></div><aside id="roomChat"><b>Чат комнаты · <span id="online"></span></b><div id="messages"></div><small id="typingHint" role="status"></small><div id="replyLine" hidden><span></span><button aria-label="Отменить ответ">×</button></div>
+<div id="syncRow"><small id="drift" role="status">Подключение…</small></div><details id="other" hidden><summary>Свой плеер и файлы</summary><div id="versions"><strong>マリア</strong><select id="voices" aria-label="Озвучка"></select></div><p id="status"></p><form id="source"><input type="url" required placeholder="Прямая ссылка на MP4 или WebM"><button class="mint">Подключить</button></form><p>Или откройте одинаковый файл на обоих устройствах</p><input type="file" id="file" accept="video/*"></details></section><div id="sidebar"><div id="presence"><div id="people"></div></div><aside id="roomChat"><b>Чат комнаты · <span id="online"></span></b><div id="messages"></div><small id="typingHint" role="status"></small><div id="replyLine" hidden><span></span><button aria-label="Отменить ответ">×</button></div>
 <form id="chat"><div id="emojiMenu" hidden></div><button id="smiley" type="button" aria-expanded="false" aria-label="Смайлики">☺</button><input id="message" maxlength="500" placeholder="Сообщение…" required><button class="mint" aria-label="Отправить">➤</button></form></aside></div></article></main>
 <footer>
   <div id="dedication">
