@@ -8,6 +8,7 @@ http.createServer(async(req,res)=>{
  const {pathname:path,searchParams:q}=new URL(req.url,'http://localhost')
  const end=(code,msg='')=>{res.writeHead(code);res.end(msg)}
  try{
+ if(path==='/ready')return end(204)
  if(path==='/ratings')return await bookmarks(req,res,end,true)
  if(path==='/bookmarks')return await bookmarks(req,res,end)
  if(path.startsWith('/media/'))return await stream(req,res,path)
@@ -34,6 +35,12 @@ http.createServer(async(req,res)=>{
  if(path!='/room'){
  const file=path==='/'?'index.html':path.slice(1)
  if(!/^[\w-]+\.(html|css|js|jpg|webp)$/.test(file))return end(404)
+ if(file==='index.html')res.setHeader('X-Maria-Site','1')
+ if(file==='sw.js'){
+   res.setHeader('Cache-Control','no-cache')
+   res.setHeader('Content-Type','application/javascript')
+   return res.end((await readFile('public/sw.js','utf8')).replace('__RELEASE__',process.env.RENDER_GIT_COMMIT||'local-v1'))
+ }
  const body=await readFile('public/'+file)
  if(/\.(html|js|css)$/.test(file))res.setHeader('Cache-Control','no-cache')
  res.setHeader('content-type',({html:'text/html',css:'text/css',js:'text/javascript',jpg:'image/jpeg',webp:'image/webp'})[file.split('.')[1]])

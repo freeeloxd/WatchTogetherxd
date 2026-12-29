@@ -55,7 +55,42 @@ function updateSave(){
  })
 }
 let available=[]
-fetch('/library').then(r=>r.json()).then(data=>{available=data;if(!room)render()}).catch(()=>{})
+async function loadLibrary(){
+ try{
+   const r=await fetch('/library',{signal:AbortSignal.timeout(12000)})
+   const data=await r.json()
+   if(!Array.isArray(data))return
+   available=data
+   if(!room)render()
+ }catch{}
+}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{})
+if(document.documentElement.dataset.mariaShell==='cached'){
+ const notice=document.createElement('div')
+ notice.setAttribute('role','status')
+ notice.style.cssText='position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--base);border:var(--rim);border-radius:16px;padding:12px 18px;font-size:14px;z-index:100;max-width:90vw;width:max-content'
+ document.body.append(notice)
+ let checking=false
+ async function recover(){
+   if(checking||!notice.isConnected||document.hidden)return
+   checking=true
+   notice.textContent='Открыта сохранённая версия. Подключаемся к серверу…'
+   try{
+     const r=await fetch('/ready',{cache:'no-store',signal:AbortSignal.timeout(15000)})
+     if(r.status!==204)throw Error()
+     notice.remove()
+     loadLibrary()
+     shelfState.sync()
+     ratings.sync()
+   }catch{
+     notice.textContent='Сервер пока недоступен. Повторяем подключение…'
+     setTimeout(recover,5000)
+   }finally{checking=false}
+ }
+ window.addEventListener('online',recover)
+ document.addEventListener('visibilitychange',recover)
+ recover()
+}else loadLibrary()
 function details(m){
  const ready=available.some(x=>x.id===m.id)
  availability.textContent=ready?'Видео готово. Выберите озвучку в комнате.':'В комнате можно выбрать плеер Kinobox.'
@@ -147,16 +182,21 @@ function setup(){
  if(/^\d{5,12}$/.test(film))glow(titles.find(m=>m.id===film)||{p:'https://images.metahub.space/poster/small/tt'+film+'/img'},document.documentElement)
  catalog.hidden=true;watch.hidden=false;searchBox.style.display='none'
  roomTitle.textContent=params.get('title')||'Комната для двоих'
- const v=$('video'),status=$('#status'),user=uid(),path='/room?id='+encodeURIComponent(room)+'&film='+encodeURIComponent(params.get('film')||''),events=new EventSource(path+'&viewer='+user)
- let state,local,tracks=[],session
+ const v=$('video'),status=$('#status'),user=uid(),path='/room?id='+encodeURIComponent(room)+'&film='+encodeURIComponent(params.get('film')||'')
+ let state,local,tracks=[],session,events,lastEvent,reporting=false,retry
  setupControls(v)
  voices.onchange=()=>post({voice:Number(voices.value)})
  const post=async data=>{
+ if(!session||(data.viewer&&reporting))return false
+ if(data.viewer)reporting=true
+ const connection=events
  try{
-   const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user,session,...data})})
+   const r=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({user,session,...data}),signal:AbortSignal.timeout(10000)})
+   if(r.status===403&&connection===events)connect()
    if(!r.ok)throw Error()
    return true
  }catch{if(!data.viewer)drift.textContent='Не удалось передать команду';return false}
+ finally{if(data.viewer)reporting=false}
  }
  const kino=setupKinobox(post,params.get('film'),()=>state)
  other.hidden=!!params.get('film')
@@ -287,10 +327,43 @@ function setup(){
    }
  })
  const conversation=setupConversation(user,post)
- events.onerror=()=>{people.replaceChildren();online.textContent='Переподключение…';drift.textContent='Нет связи'}
- events.onmessage=e=>{
+ function connect(){
+   clearTimeout(retry)
+   events?.close()
+   session=undefined
+   lastEvent=Date.now()
+   const stream=events=new EventSource(path+'&viewer='+user)
+   stream.onmessage=e=>{
+     if(stream!==events)return
+     lastEvent=Date.now()
+     receiveEvent(e)
+   }
+   stream.onerror=()=>{
+     if(stream!==events)return
+     stream.close()
+     session=undefined
+     people.replaceChildren()
+     online.textContent='Переподключение…'
+     drift.textContent='Нет связи'
+     retry=setTimeout(connect,4000)
+   }
+ }
+ function resume(){
+   if(!document.hidden&&navigator.onLine&&Date.now()-lastEvent>18000)connect()
+ }
+ window.addEventListener('online',connect)
+ document.addEventListener('visibilitychange',resume)
+ window.addEventListener('pagehide',()=>{clearTimeout(retry);events?.close();session=undefined})
+ window.addEventListener('pageshow',e=>{if(e.persisted)connect()})
+ setInterval(resume,6000)
+ connect()
+ function receiveEvent(e){
  const d=JSON.parse(e.data)
- if(d.session){session=d.session;queueMicrotask(audience.reset)}
+ if(d.session){
+   session=d.session
+   if(drift.textContent==='Нет связи')drift.textContent='Подключено'
+   queueMicrotask(audience.reset)
+ }
  conversation.receive(d)
  if(d.people)audience.draw(d.people)
  if(d.tracks){
