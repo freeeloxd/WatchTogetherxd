@@ -11,13 +11,17 @@ html[data-theme=graphite] #dedication{
  margin:auto;padding:3px 17px;gap:12px;border-radius:28px;
  color:var(--spark);transition:box-shadow .3s,background-color .3s
 }
-#forMaria .signature{
- width:clamp(128px,12vw,158px);height:auto;overflow:visible;
+#forMaria span{
+ margin:0;padding:4px 0 4px .09em;
+ font:600 clamp(28px,2.4vw,34px)/1.3 "Avenir Next","Segoe UI",system-ui,sans-serif;
+ letter-spacing:.09em;
+ background:linear-gradient(110deg,var(--penStart),var(--penMiddle) 48%,var(--penEnd));
+ background-clip:text;-webkit-background-clip:text;color:transparent;
  filter:drop-shadow(0 0 6px rgb(var(--halo) / .38))
 }
 #forMaria::before,#forMaria::after{content:"✦";font:12px Georgia,serif;color:var(--spark)}
 #forMaria[aria-pressed=true]{background:rgb(var(--halo) / .08);box-shadow:0 0 24px rgb(var(--halo) / .16)}
-#forMaria[aria-pressed=true] .signature{filter:drop-shadow(0 0 8px rgb(var(--halo) / .7))}
+#forMaria[aria-pressed=true] span{filter:drop-shadow(0 0 8px rgb(var(--halo) / .7))}
 #mariaHeart{position:absolute;bottom:80%;left:50%;transform:translateX(-50%);width:min(360px,99vw);pointer-events:none;overflow:hidden}
 #mariaHeart g{transform-origin:180px 150px}
 #mariaHeart use{opacity:0;transform:var(--away);transition:transform var(--time) ease-out var(--delay),opacity .5s ease-in var(--delay)}
