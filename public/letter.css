@@ -1,7 +1,23 @@
-#dedication{position:relative;width:fit-content;margin:auto;z-index:6}
-#forMaria{margin:auto;padding:8px 18px;font:italic 600 23px Georgia,serif;color:#ffd3e4;border-radius:22px;letter-spacing:.5px}
-#forMaria::before,#forMaria::after{content:"✦";font:12px Georgia,serif;color:#ff93b9}
-#forMaria[aria-pressed=true]{background:#ff99be14;box-shadow:0 0 24px #fa80b622;text-shadow:0 0 10px #ff8cb4}
+#dedication{
+ --penStart:#ff92c5;--penMiddle:#ffe1f1;--penEnd:#d3a5ff;
+ --spark:#ffa5d1;--halo:255 104 178;--shade:36 13 39;
+ position:relative;width:fit-content;margin:auto;z-index:6
+}
+html[data-theme=graphite] #dedication{
+ --penStart:#49f2d6;--penMiddle:#b1f8ff;--penEnd:#6bb4ff;
+ --spark:#71e4ff;--halo:60 210 246;--shade:9 26 39
+}
+#forMaria{
+ margin:auto;padding:3px 17px;gap:12px;border-radius:28px;
+ color:var(--spark);transition:box-shadow .3s,background-color .3s
+}
+#forMaria .signature{
+ width:clamp(128px,12vw,158px);height:auto;overflow:visible;
+ filter:drop-shadow(0 0 6px rgb(var(--halo) / .38))
+}
+#forMaria::before,#forMaria::after{content:"✦";font:12px Georgia,serif;color:var(--spark)}
+#forMaria[aria-pressed=true]{background:rgb(var(--halo) / .08);box-shadow:0 0 24px rgb(var(--halo) / .16)}
+#forMaria[aria-pressed=true] .signature{filter:drop-shadow(0 0 8px rgb(var(--halo) / .7))}
 #mariaHeart{position:absolute;bottom:80%;left:50%;transform:translateX(-50%);width:min(360px,99vw);pointer-events:none;overflow:hidden}
 #mariaHeart g{transform-origin:180px 150px}
 #mariaHeart use{opacity:0;transform:var(--away);transition:transform var(--time) ease-out var(--delay),opacity .5s ease-in var(--delay)}
@@ -9,11 +25,11 @@
  opacity:1;transform:var(--home);
  transition:transform var(--time) cubic-bezier(.18,.75,.24,1.08) var(--delay),opacity .28s ease-out var(--delay)
 }
-#dedication::before{content:"";position:absolute;bottom:80%;left:50%;transform:translateX(-50%);width:min(360px,99vw);aspect-ratio:360/290;pointer-events:none;background:radial-gradient(ellipse at 50% 47%,#240d27ed 5%,#230c26bc 44%,transparent 72%);opacity:0;transition:opacity .45s}
+#dedication::before{content:"";position:absolute;bottom:80%;left:50%;transform:translateX(-50%);width:min(360px,99vw);aspect-ratio:360/290;pointer-events:none;background:radial-gradient(ellipse at 50% 47%,rgb(var(--shade) / .93) 5%,rgb(var(--shade) / .74) 44%,transparent 72%);opacity:0;transition:opacity .45s}
 #dedication:has([aria-pressed=true])::before{opacity:1}
 #heartRain{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2147483647}
 @media(prefers-reduced-motion:no-preference){
- #mariaHeart{filter:drop-shadow(0 1px 3px #371129) drop-shadow(0 0 7px #ff518387)}
+ #mariaHeart{filter:drop-shadow(0 1px 3px rgb(var(--shade))) drop-shadow(0 0 7px rgb(var(--halo) / .53))}
  #forMaria[aria-pressed=true]+svg g{animation:heartBeat 1.65s 1.15s ease-in-out infinite}
  @keyframes heartBeat{0%,32%,100%{transform:scale(1)}10%{transform:scale(1.055)}21%{transform:scale(1.015)}26%{transform:scale(1.035)}}
 }

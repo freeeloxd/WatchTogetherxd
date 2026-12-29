@@ -14,7 +14,7 @@ try {
  #watch #toggleChat{height:38px;font-size:12px;padding:0 8px}
  #watch #toggleChat svg{width:16px}
 }
-</style><link rel="stylesheet" href="/extras.css"><link rel="stylesheet" href="/cinema.css?v=colors1"><link rel="stylesheet" href="/letter.css">
+</style><link rel="stylesheet" href="/extras.css"><link rel="stylesheet" href="/cinema.css?v=colors1"><link rel="stylesheet" href="/letter.css?v=signature3">
 <link rel="stylesheet" href="/kinetic.css">
 <link rel="stylesheet" href="/ratings.css?v=halves1">
 <script defer src="/kinetic.js"></script>
@@ -75,14 +75,25 @@ try {
 <form id="chat"><div id="emojiMenu" hidden></div><button id="smiley" type="button" aria-expanded="false" aria-label="Смайлики">☺</button><input id="message" maxlength="500" placeholder="Сообщение…" required><button class="mint" aria-label="Отправить">➤</button></form></aside></div></article></main>
 <footer>
   <div id="dedication">
-    <button id="forMaria" aria-label="Maria" aria-pressed="false">Maria</button>
+    <button id="forMaria" aria-label="Мария" aria-pressed="false">
+      <svg class="signature" viewBox="0 0 264 100" aria-hidden="true" fill="none" stroke="url(#signatureInk)" stroke-linecap="round" stroke-linejoin="round" stroke-width="3.7">
+        <defs>
+          <linearGradient id="signatureInk" gradientUnits="userSpaceOnUse" x1="13" y1="60" x2="245" y2="22">
+            <stop stop-color="var(--penStart)"/><stop offset=".46" stop-color="var(--penMiddle)"/><stop offset="1" stop-color="var(--penEnd)"/>
+          </linearGradient>
+        </defs>
+        <path d="M7 43C-2 28 36 7 47 12C56 16 24 72 15 68C8 65 34 31 48 14C46 25 40 56 44 61C53 47 71 20 86 9C79 25 61 62 70 64Q76 66 87 49"/>
+        <path d="M108 43C109 29 89 40 84 56C79 73 100 59 111 37C97 68 107 69 122 48L130 36L113 87C108 100 101 93 111 79C123 63 132 35 143 35C157 35 140 71 128 60C141 68 154 49 163 36C143 76 166 62 184 35C168 70 184 63 197 47"/>
+        <path d="M214 50C186 55 197 31 220 35M213 50C200 48 198 65 185 63M220 35C204 66 217 68 244 39"/>
+        <path stroke-width="2.1" d="M252 62C229 58 165 67 132 78C152 73 201 71 222 76"/>
+      </svg></button>
     <svg id="mariaHeart" viewBox="0 0 360 290" aria-hidden="true">
       <defs><path id="petal" d="M0 5C-2 3-6 0-6-2.6C-6-6-2-7 0-4C2-7 6-6 6-2.6C6 0 2 3 0 5Z"/></defs>
       <g></g>
     </svg>
   </div>
 </footer>
-<script src="/letter.js"></script>
+<script src="/letter.js?v=maria2"></script>
 <dialog><button id="closeDialog">×</button><img id="cover"><h2 id="titleText"></h2><p id="meta"></p><p id="availability"></p><section id="scoreEditor"><div>Наши оценки <small>из 10</small></div></section><p id="scoreHelp">Наведите на число или удерживайте его для шага 0.5. Повторное нажатие снимает оценку.</p><button id="start" class="mint">Создать комнату</button><div class="bookmarkRow" role="group" aria-label="Закладки"><button id="save"></button><button id="pairSave"></button></div><small id="bookmarkStatus"></small></dialog>
 <dialog id="profileBox"><form id="profileForm"><h2>Мой профиль</h2><input id="nickname" aria-label="Имя" maxlength="20" required placeholder="Как вас называть?"><div id="avatars"></div><button class="mint">Сохранить</button></form></dialog>
 <script src="/people.js?v=position1"></script><script src="/data.js"></script><script src="/controls.js"></script><script src="/kinobox.js?v=position1"></script><script src="/rutube.js?v=position1"></script><script src="/extras.js?v=shared3"></script><script src="/ratings.js?v=halves1"></script><script src="/app.js?v=shared3"></script>

@@ -4,12 +4,18 @@
  const motion=matchMedia('(prefers-reduced-motion:reduce)')
  const random=(min,max)=>min+Math.random()*(max-min)
  const pink=['#ff457e','#ff719d','#ffb3cf','#ff4462','#ffe0ec','#ff87b1']
- const colors=[...pink,'#ffc056','#ff985e','#bb91ff','#71eacb','#77cfff','#ff66d9']
+ const aqua=['#49eddb','#76ddff','#92fcf4','#53acff','#d0f9ff','#37c7f5']
+ const cool=[...aqua,'#6bfbd6','#55e1f4','#64aaff','#48d5ca','#8dceff','#b2f6ff']
+ const warm=[...pink,'#ffc056','#ff985e','#bb91ff','#71eacb','#77cfff','#ff66d9']
+ const root=document.documentElement
+ const isGraphite=()=>root.dataset.theme==='graphite'
+ let colors=isGraphite()?cool:warm
  function svg(name){return document.createElementNS('http://www.w3.org/2000/svg',name)}
- function petal(palette){
+ function petal(){
    const el=svg('use')
    el.setAttribute('href','#petal')
-   el.setAttribute('fill',palette[Math.floor(random(0,palette.length))])
+   el.dataset.tone=Math.floor(random(0,pink.length))
+   el.setAttribute('fill',colors[el.dataset.tone])
    return el
  }
  // Stagger the rows so each tiny heart remains distinct inside the silhouette.
@@ -19,7 +25,7 @@
    const y=43+row*11
    for(let x=63+row%2*6.5;x<=298;x+=13){
      if(!ctx.isPointInPath(shape,x,y))continue
-     const el=petal(pink)
+     const el=petal()
      const angle=Math.atan2(y-144,x-180)+random(-.65,.65)
      const d=random(55,140)
      el.style.setProperty('--home','translate('+x+'px,'+y+'px) rotate('+random(-14,14)+'deg) scale('+random(.68,1.04)+')')
@@ -65,6 +71,11 @@
  }
  let sprites
  let rain
+ new MutationObserver(()=>{
+   colors=isGraphite()?cool:warm
+   for(const el of group.children)el.setAttribute('fill',colors[el.dataset.tone])
+   sprites=rain?makeSprites():undefined
+ }).observe(root,{attributes:true,attributeFilter:['data-theme']})
  function shower(){
    if(motion.matches||rain)return
    sprites??=makeSprites()
